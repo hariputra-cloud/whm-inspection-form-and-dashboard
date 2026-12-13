@@ -1406,6 +1406,27 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: POP-UP RINCIAN ANGKA INTERAKTIF TABEL DASHBOARD              -->
+  <!-- ===================================================================== -->
+  <div id="metric-drilldown-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeMetricDrilldownModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200 text-xs">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <span id="drilldown-badge" class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-200 font-mono font-bold text-[10px] uppercase">Rincian Data</span>
+          <h3 id="drilldown-title" class="text-sm font-extrabold mt-0.5">Detail Angka Rekapitulasi</h3>
+          <p id="drilldown-subtitle" class="text-[11px] text-slate-300 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeMetricDrilldownModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">
+          Tutup ✕
+        </button>
+      </div>
+      <div id="drilldown-summary-strip" class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+      <div id="drilldown-body" class="p-5 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: EDIT REDAKSI / KETERANGAN TIKET TINDAK LANJUT                  -->
   <!-- ===================================================================== -->
   <div id="edit-action-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -3321,6 +3342,18 @@
       const sightings = getFilteredSightings();
       const actions = getFilteredActions();
 
+      const makeStatBtn = (val, drillType, drillKey, colorClass = "text-blue-700 hover:text-blue-900") => {
+        const num = Number(val) || 0;
+        if (num === 0) {
+          return `<span class="font-bold text-slate-400">0</span>`;
+        }
+        return `<button type="button" onclick="openMetricDrilldown('${escapeHtml(drillType)}', '${escapeHtml(drillKey)}')"
+                        title="Klik untuk melihat rincian data"
+                        class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg font-extrabold underline decoration-dotted underline-offset-2 hover:bg-blue-50 transition cursor-pointer ${colorClass}">
+                  ${escapeHtml(num)}
+                </button>`;
+      };
+
       // 1. Species Recap
       const spBody = document.getElementById("recap-species-body");
       if (spBody) {
@@ -3339,8 +3372,8 @@
           ? entries.map(([sp, d]) => `
               <tr>
                 <td class="p-2 font-semibold text-slate-800">${escapeHtml(sp)}</td>
-                <td class="p-2 text-center">${d.events}</td>
-                <td class="p-2 text-center font-bold text-navy-900">${d.animals}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.events, "species", sp, "text-navy-900 hover:text-blue-700")}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.animals, "species", sp, "text-blue-700 hover:text-blue-900")}</td>
                 <td class="p-2">${renderRiskBadge(d.maxRisk)}</td>
               </tr>
             `).join("")
@@ -3359,8 +3392,8 @@
           return `
             <tr>
               <td class="p-2 font-semibold text-slate-800">${escapeHtml(z)}</td>
-              <td class="p-2 text-center">${zItems.length}</td>
-              <td class="p-2 text-center font-bold text-navy-900">${animals}</td>
+              <td class="p-2 text-center">${makeStatBtn(zItems.length, "zone", z, "text-navy-900 hover:text-blue-700")}</td>
+              <td class="p-2 text-center">${makeStatBtn(animals, "zone", z, "text-blue-700 hover:text-blue-900")}</td>
               <td class="p-2 text-center">${avgResp !== "-" ? `${avgResp} mnt` : "-"}</td>
             </tr>`;
         }).join("");
@@ -3403,8 +3436,8 @@
           ? entries.map(([area, d]) => `
               <tr>
                 <td class="p-2 font-semibold text-slate-800">${escapeHtml(area)}</td>
-                <td class="p-2 text-center font-bold text-navy-900">${d.events}</td>
-                <td class="p-2 text-center font-bold text-blue-700">${d.animals}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.events, "sighting-area", area, "text-navy-900 hover:text-blue-700")}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.animals, "sighting-area", area, "text-blue-700 hover:text-blue-900")}</td>
               </tr>
             `).join("")
           : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data tipe area sighting.</td></tr>`;
@@ -3425,8 +3458,8 @@
           ? entries.map(([grid, d]) => `
               <tr>
                 <td class="p-2 font-mono font-semibold text-slate-800">${escapeHtml(grid)}</td>
-                <td class="p-2 text-center font-bold text-navy-900">${d.events}</td>
-                <td class="p-2 text-center font-bold text-blue-700">${d.animals}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.events, "sighting-grid", grid, "text-navy-900 hover:text-blue-700")}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.animals, "sighting-grid", grid, "text-blue-700 hover:text-blue-900")}</td>
               </tr>
             `).join("")
           : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data kode grid sighting.</td></tr>`;
@@ -3447,8 +3480,8 @@
           ? entries.map(([loc, d]) => `
               <tr>
                 <td class="p-2 font-semibold text-slate-800">${escapeHtml(loc)}</td>
-                <td class="p-2 text-center font-bold text-navy-900">${d.total}</td>
-                <td class="p-2 text-center font-bold text-amber-700">${d.open}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.total, "action-area-all", loc, "text-navy-900 hover:text-blue-700")}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.open, "action-area-open", loc, "text-amber-700 hover:text-amber-900")}</td>
               </tr>
             `).join("")
           : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data tiket tindakan.</td></tr>`;
@@ -3469,8 +3502,8 @@
           ? entries.map(([grid, d]) => `
               <tr>
                 <td class="p-2 font-mono font-semibold text-slate-800">${escapeHtml(grid)}</td>
-                <td class="p-2 text-center font-bold text-navy-900">${d.total}</td>
-                <td class="p-2 text-center font-bold text-amber-700">${d.open}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.total, "action-grid-all", grid, "text-navy-900 hover:text-blue-700")}</td>
+                <td class="p-2 text-center">${makeStatBtn(d.open, "action-grid-open", grid, "text-amber-700 hover:text-amber-900")}</td>
               </tr>
             `).join("")
           : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data kode grid tindakan.</td></tr>`;
@@ -3504,33 +3537,168 @@
             </div>`;
         }).join("");
       }
+    }
 
-      const weatherContainer = document.getElementById("weather-correlation-bars");
-      if (weatherContainer) {
-        const inspections = getFilteredInspections();
-        const wMap = {};
-        inspections.forEach((ins) => {
-          const w = ins.weather || "Cerah";
-          wMap[w] = (wMap[w] || 0) + 1;
-        });
-        const totalIns = inspections.length || 1;
-        const entries = Object.entries(wMap).sort((a, b) => b[1] - a[1]);
-        weatherContainer.innerHTML = entries.length
-          ? entries.map(([w, count]) => {
-              const pct = Math.round((count / totalIns) * 100);
-              return `
-                <div>
-                  <div class="flex justify-between font-semibold text-slate-700 mb-1">
-                    <span>${escapeHtml(w)}</span>
-                    <span><strong>${count} sesi (${pct}%)</strong></span>
-                  </div>
-                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-600 rounded-full transition-all" style="width: ${pct}%"></div>
-                  </div>
-                </div>`;
-            }).join("")
-          : `<div class="text-slate-400 text-center py-4">Belum ada data sesi inspeksi cuaca.</div>`;
+    function openMetricDrilldown(type, key) {
+      const modal = document.getElementById("metric-drilldown-modal");
+      const badgeEl = document.getElementById("drilldown-badge");
+      const titleEl = document.getElementById("drilldown-title");
+      const subEl = document.getElementById("drilldown-subtitle");
+      const stripEl = document.getElementById("drilldown-summary-strip");
+      const bodyEl = document.getElementById("drilldown-body");
+      if (!modal || !bodyEl) return;
+
+      const sightings = getFilteredSightings();
+      const actions = getFilteredActions();
+      const airLabel = appState.filters.airport === "ALL" ? "Semua Bandara" : `Bandara ${appState.filters.airport}`;
+
+      let matchedSightings = [];
+      let matchedActions = [];
+      let badgeText = "Rincian Data";
+      let titleText = `Data Terkait: ${key}`;
+      let subText = `${airLabel} • Klik item untuk membuka detail eviden`;
+
+      if (type === "species") {
+        matchedSightings = sightings.filter((s) => s.species === key);
+        badgeText = "Rekapitulasi Spesies";
+        titleText = `Rincian Temuan Spesies: ${key}`;
+      } else if (type === "zone") {
+        matchedSightings = sightings.filter((s) => s.zone === key);
+        badgeText = "Rekapitulasi Zonasi";
+        titleText = `Rincian Temuan pada Zonasi: ${key}`;
+      } else if (type === "sighting-area") {
+        matchedSightings = sightings.filter((s) => (s.areaType || s.zone || "Lainnya") === key);
+        badgeText = "Rekapitulasi Tipe Area (Sighting)";
+        titleText = `Rincian Observasi Satwa di Area: ${key}`;
+      } else if (type === "sighting-grid") {
+        const targetGrid = String(key || "").toUpperCase();
+        matchedSightings = sightings.filter((s) => String(s.gridCode || "-").toUpperCase() === targetGrid);
+        badgeText = "Rekapitulasi Kode Grid (Sighting)";
+        titleText = `Rincian Observasi Satwa pada Grid: ${targetGrid}`;
+      } else if (type === "action-area-all") {
+        matchedActions = actions.filter((a) => (a.location || "Lainnya") === key);
+        badgeText = "Rekapitulasi Tipe Area (Tindakan)";
+        titleText = `Seluruh Tiket Tindak Lanjut di Lokasi: ${key}`;
+      } else if (type === "action-area-open") {
+        matchedActions = actions.filter((a) => (a.location || "Lainnya") === key && (a.status === "Open" || a.status === "In Progress"));
+        badgeText = "Tiket Aktif / Open (Tindakan)";
+        titleText = `Tiket Open / In Progress di Lokasi: ${key}`;
+      } else if (type === "action-grid-all") {
+        const targetGrid = String(key || "-").toUpperCase();
+        matchedActions = actions.filter((a) => String(a.gridCode || "-").toUpperCase() === targetGrid);
+        badgeText = "Rekapitulasi Kode Grid (Tindakan)";
+        titleText = `Seluruh Tiket Tindak Lanjut pada Grid: ${targetGrid}`;
+      } else if (type === "action-grid-open") {
+        const targetGrid = String(key || "-").toUpperCase();
+        matchedActions = actions.filter((a) => String(a.gridCode || "-").toUpperCase() === targetGrid && (a.status === "Open" || a.status === "In Progress"));
+        badgeText = "Tiket Aktif / Open (Tindakan)";
+        titleText = `Tiket Open / In Progress pada Grid: ${targetGrid}`;
       }
+
+      badgeEl.textContent = badgeText;
+      titleEl.textContent = titleText;
+      subEl.textContent = subText;
+
+      if (matchedSightings.length > 0) {
+        const totalEvents = matchedSightings.length;
+        const totalAnimals = matchedSightings.reduce((sum, s) => sum + (Number(s.count) || 0), 0);
+        const avgResp = (matchedSightings.reduce((sum, s) => sum + (Number(s.responseMinutes) || 0), 0) / totalEvents).toFixed(1);
+
+        stripEl.innerHTML = `
+          <div class="flex flex-wrap gap-3 font-semibold text-slate-700">
+            <span>Jumlah Kejadian: <strong class="text-navy-900">${totalEvents}</strong></span>
+            <span>•</span>
+            <span>Total Populasi: <strong class="text-blue-700">${totalAnimals} Ekor</strong></span>
+            <span>•</span>
+            <span>Rata-Rata Respons: <strong class="text-emerald-700">${avgResp} Menit</strong></span>
+          </div>
+          <span class="text-[11px] text-slate-500">${escapeHtml(airLabel)}</span>
+        `;
+
+        bodyEl.innerHTML = matchedSightings.map((s) => `
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-blue-300 transition shadow-2xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-extrabold text-navy-900 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(s.id)}</span>
+                <span class="font-bold text-slate-800">${escapeHtml(s.species)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-extrabold">${escapeHtml(s.count)} Ekor</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono font-bold text-slate-600">${escapeHtml(s.smsIndex || "-")}</span>
+                ${renderRiskBadge(s.riskLevel || "Rendah")}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-600">
+              <div><strong>Waktu:</strong> ${escapeHtml(s.date || "-")} • ${escapeHtml(s.time || "-")}</div>
+              <div><strong>Area &amp; Grid:</strong> ${escapeHtml(s.areaType || s.zone || "-")} (Grid <strong>${escapeHtml(s.gridCode || "-")}</strong>)</div>
+              <div><strong>Perilaku:</strong> ${escapeHtml(s.behavior || "-")}</div>
+            </div>
+            <div class="text-[11px] text-slate-600">
+              <strong>Mitigasi:</strong> ${escapeHtml(Array.isArray(s.mitigation) ? s.mitigation.join("; ") : (s.mitigation || "-"))} •
+              <strong>Hasil Akhir:</strong> ${escapeHtml(s.outcome || "-")}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px]">
+              <span class="font-mono text-slate-400">GPS: ${escapeHtml(s.lat || "-")}, ${escapeHtml(s.lng || "-")}</span>
+              <button type="button" onclick="closeMetricDrilldownModal(); openEvidenceModal('sighting', '${escapeHtml(s.id)}')"
+                      class="text-blue-600 hover:underline font-bold">
+                Buka Detail &amp; Eviden ↗
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } else if (matchedActions.length > 0) {
+        const openCnt = matchedActions.filter((a) => a.status === "Open" || a.status === "In Progress").length;
+        const closedCnt = matchedActions.filter((a) => a.status === "Closed").length;
+
+        stripEl.innerHTML = `
+          <div class="flex flex-wrap gap-3 font-semibold text-slate-700">
+            <span>Total Tiket: <strong class="text-navy-900">${matchedActions.length}</strong></span>
+            <span>•</span>
+            <span>Open / In Progress: <strong class="text-amber-700">${openCnt}</strong></span>
+            <span>•</span>
+            <span>Closed: <strong class="text-emerald-700">${closedCnt}</strong></span>
+          </div>
+          <span class="text-[11px] text-slate-500">${escapeHtml(airLabel)}</span>
+        `;
+
+        bodyEl.innerHTML = matchedActions.map((a) => {
+          const statusCls = a.status === "Closed" ? "bg-emerald-100 text-emerald-900" :
+                            a.status === "In Progress" ? "bg-blue-100 text-blue-900" :
+                            "bg-amber-100 text-amber-900";
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-blue-300 transition shadow-2xs space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-extrabold text-navy-900 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(a.id)}</span>
+                  <span class="font-bold text-slate-800">${escapeHtml(a.location)}</span>
+                  <span class="font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">Grid ${escapeHtml(a.gridCode)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-lg font-bold ${statusCls}">${escapeHtml(a.status)}</span>
+              </div>
+              <p class="text-[11px] text-slate-700"><strong>Deskripsi Temuan:</strong> ${escapeHtml(a.description)}</p>
+              <p class="text-[11px] text-slate-600"><strong>Tindakan Korektif Sementara:</strong> ${escapeHtml(a.tempMeasure)}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px]">
+                <span class="text-slate-600"><strong>Unit &amp; PIC:</strong> ${escapeHtml(a.unit)} — ${escapeHtml(a.pic)} • <strong>Validasi:</strong> ${escapeHtml(a.validation)}</span>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="closeMetricDrilldownModal(); openEvidenceModal('action', '${escapeHtml(a.id)}')"
+                          class="text-blue-600 hover:underline font-bold">Eviden ↗</button>
+                  <button type="button" onclick="closeMetricDrilldownModal(); openEditActionModal('${escapeHtml(a.id)}')"
+                          class="text-emerald-700 hover:underline font-bold">Edit Tiket</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        stripEl.innerHTML = `<span class="text-slate-500">Tidak ada catatan rinci untuk filter aktif saat ini.</span>`;
+        bodyEl.innerHTML = `<div class="p-6 text-center text-slate-400">Belum ada rincian data untuk kriteria tersebut.</div>`;
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeMetricDrilldownModal() {
+      document.getElementById("metric-drilldown-modal")?.classList.add("hidden");
     }
 
     function renderRiskBadge(level) {

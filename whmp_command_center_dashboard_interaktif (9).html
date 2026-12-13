@@ -1,0 +1,3536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHMP Command Center — Sistem Inspeksi, Mitigasi & Pelaporan Satwa Liar</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN untuk visualisasi grafik interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1B365D',
+              900: '#102442',
+            },
+            slatehdr: '#2B4C7E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1B365D;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(27, 54, 93, 0.25);
+    }
+    .zone-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .zone-card:hover {
+      transform: translateY(-2px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-clean {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       TOP HEADER & AIRPORT CONTEXT BAR
+  ====================================================================== -->
+  <header class="bg-navy-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">WHMP COMMAND CENTER</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/30">SOP-OPS-WHM-001</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Sistem Inspeksi Harian, Mitigasi Real-Time, Zonasi Risiko & Pelaporan Bird/Wildlife Strike (CASR Part 139 • PR 21/2023 • KP 468/2011)
+          </p>
+        </div>
+      </div>
+
+      <!-- Airport Filter & Direct Google Sheets Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center bg-navy-800 border border-slate-600/60 rounded-xl px-3 py-1.5">
+          <label for="airport-filter" class="text-xs font-semibold text-slate-300 mr-2">Bandara:</label>
+          <select id="airport-filter" onchange="handleAirportChange()" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer">
+            <option value="UPG" class="text-slate-900">UPG — Sultan Hasanuddin</option>
+            <option value="CGK" class="text-slate-900">CGK — Soekarno-Hatta</option>
+            <option value="SUB" class="text-slate-900">SUB — Juanda Surabaya</option>
+            <option value="ALL" class="text-slate-900">Semua Bandara (UPG, CGK, SUB)</option>
+          </select>
+        </div>
+
+        <a id="btn-open-sheets" href="https://docs.google.com/spreadsheets/d/19qPjq9h18JJuZX0X4PrJeiTuiUvV3-gUyyeMu9haZMM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer"
+           class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-bold text-white shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Buka Google Sheets</span>
+        </a>
+
+        <button type="button" onclick="openSheetsModal()" title="Pengaturan Integrasi Google Sheets"
+                class="p-2 rounded-xl bg-navy-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          1. Dashboard & Zonasi Risiko
+        </button>
+        <button type="button" data-tab="inspeksi" onclick="switchTab('inspeksi')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          2. Inspeksi Harian & Checklist SOP
+        </button>
+        <button type="button" data-tab="sighting" onclick="switchTab('sighting')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          3. Log Satwa & Mitigasi (Sighting)
+        </button>
+        <button type="button" data-tab="tindakan" onclick="switchTab('tindakan')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          4. Tiket Tindak Lanjut Habitat
+        </button>
+        <button type="button" data-tab="strike" onclick="switchTab('strike')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          5. Form Strike (KP 468/2011)
+        </button>
+        <button type="button" data-tab="laporan" onclick="switchTab('laporan')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          6. Laporan Bulanan & Regulasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTAINER
+  ====================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Status Strip -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shadow-2xs no-print">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="context-banner-title" class="text-xs sm:text-sm font-bold text-slate-900">Bandar Udara Internasional Sultan Hasanuddin (UPG)</span>
+        <span class="hidden md:inline-block text-xs text-slate-400">|</span>
+        <span id="context-banner-meta" class="text-xs text-slate-600">Periode: Desember 2026 • Acuan: PR 21/2023 Subbab 9.4 & SKEP/42/III/2010</span>
+        <span id="data-source-badge" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">Sumber: Cache Lokal</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="sheets-status-pill" onclick="openSheetsModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>Atur URL Web App (/exec)</span>
+        </button>
+        <button type="button" onclick="pullFromGoogleSheets(true)" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Tarik Data Sheets</span>
+        </button>
+        <button type="button" onclick="syncAllToGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+          Kirim ke Sheets
+        </button>
+        <button type="button" onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+          Unduh CSV Database
+        </button>
+        <button type="button" onclick="switchTab('laporan')" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-xs font-semibold text-white transition">
+          Buka Laporan Bulanan
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 1: DASHBOARD INTERAKTIF, ZONASI RISIKO & MATRIKS SMS
+    ==================================================================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- KPI Cards -->
+      <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Populasi Satwa Teramati per Spesies</h2>
+              <p class="text-xs text-slate-500">Survei populasi faktual berdasarkan catatan inspeksi & sighting</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">ICAO Doc 9137</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chart-species"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Distribusi Populasi per Zona Operasional</h2>
+              <p class="text-xs text-slate-500">Sebaran individu hidup & bangkai pada 4 zonasi aerodrome</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">PR 21/2023</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chart-zones"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zonasi Berdasarkan Risiko & Matriks SMS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 4 Zona Risiko -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Peta Skematik Zonasi Operasional Berdasarkan Risiko</h2>
+              <p class="text-xs text-slate-500">Klik kartu zona untuk memfilter rincian populasi & standar pengendalian</p>
+            </div>
+            <button type="button" onclick="selectZoneFilter('ALL')" class="text-xs font-semibold text-blue-600 hover:underline self-start sm:self-auto">
+              Tampilkan Semua Zona
+            </button>
+          </div>
+
+          <div id="zone-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+          <div id="zone-detail-box" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700"></div>
+        </div>
+
+        <!-- Matriks Risiko SMS 5x5 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Matriks Risiko SMS (PM 62/2017 & SKEP/223/X/2009)</h2>
+            <p class="text-xs text-slate-500">Pemetaan skor Probabilitas (Likelihood) × Keparahan (Severity)</p>
+          </div>
+          <div id="sms-matrix-container" class="overflow-x-auto"></div>
+          <div class="flex flex-wrap gap-2 text-[11px] pt-1">
+            <span class="px-2 py-0.5 rounded bg-rose-700 text-white font-semibold">Kritis (5A–5B, 4A)</span>
+            <span class="px-2 py-0.5 rounded bg-red-500 text-white font-semibold">Tinggi (4B, 5C, 3A)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 font-semibold">Sedang (4C, 3C)</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-200 text-slate-900 font-semibold">Rendah</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ancaman Satwa Risiko Tertinggi -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Pemeringkatan Ancaman Satwa dengan Risiko Tertinggi (Top Wildlife Threats)</h2>
+            <p class="text-xs text-slate-500">Evaluasi berdasarkan massa tubuh, perilaku kawanan, dan kedekatan terhadap pergerakan pesawat</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Prioritas Mitigasi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-navy-800 text-white">
+                <th class="p-2.5 rounded-tl-xl">Peringkat</th>
+                <th class="p-2.5">Spesies / Objek Ancaman</th>
+                <th class="p-2.5">Bandara & Lokasi</th>
+                <th class="p-2.5 text-center">Populasi</th>
+                <th class="p-2.5 text-center">Skor SMS</th>
+                <th class="p-2.5 rounded-tr-xl">Analisis Bahaya & Pengendalian</th>
+              </tr>
+            </thead>
+            <tbody id="top-threats-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3 Tabel Rekapitulasi Otomatis (Sinkron dengan 3 Tab Rekap Google Sheets) -->
+      <div class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Rekapitulasi Jumlah Hewan per Spesies (Sheet: REKAP_SPESIES_HEWAN)</h2>
+              <p class="text-xs text-slate-500">Terhitung otomatis dari seluruh entri Log Satwa & Mitigasi</p>
+            </div>
+            <span id="badge-rekap-spesies" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">0 Spesies</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slatehdr text-white">
+                  <th class="p-2.5 rounded-tl-xl">No</th>
+                  <th class="p-2.5">Nama Spesies Satwa</th>
+                  <th class="p-2.5 text-center">Jumlah Temuan</th>
+                  <th class="p-2.5 text-center">Total Individu (Ekor)</th>
+                  <th class="p-2.5 text-center">Proporsi (%)</th>
+                  <th class="p-2.5 text-center">Risiko Tertinggi</th>
+                  <th class="p-2.5 text-center">Rata-Rata Respons</th>
+                  <th class="p-2.5 rounded-tr-xl">Bandara Terpantau</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-spesies-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Rekapitulasi Jumlah Hewan per Zonasi (Sheet: REKAP_ZONASI_RISIKO)</h2>
+              <p class="text-xs text-slate-500">Distribusi populasi satwa hidup dan bangkai pada masing-masing zona risiko</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">4 Zona Aerodrome</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slatehdr text-white">
+                  <th class="p-2.5 rounded-tl-xl">Zona Risiko Operasional</th>
+                  <th class="p-2.5 text-center">Jumlah Temuan</th>
+                  <th class="p-2.5 text-center">Individu Hidup</th>
+                  <th class="p-2.5 text-center">Bangkai / FOD</th>
+                  <th class="p-2.5 text-center">Total Objek</th>
+                  <th class="p-2.5 rounded-tr-xl">Spesies Dominan di Zona</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-zonasi-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Rekapitulasi Lokasi Geotag Temuan Sighting & Strike (Sheet: REKAP_GEOTAG_TEMUAN)</h2>
+              <p class="text-xs text-slate-500">Daftar koordinat GPS realtime seluruh temuan satwa dan insiden/bangkai di sisi udara</p>
+            </div>
+            <span id="badge-rekap-geotag" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">0 Titik GPS</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slatehdr text-white">
+                  <th class="p-2.5 rounded-tl-xl">ID Rekaman</th>
+                  <th class="p-2.5">Kategori</th>
+                  <th class="p-2.5">Bandara & Waktu</th>
+                  <th class="p-2.5">Lokasi / Grid</th>
+                  <th class="p-2.5">Spesies & Jumlah</th>
+                  <th class="p-2.5">Koordinat GPS (Lat, Lng)</th>
+                  <th class="p-2.5 rounded-tr-xl text-center">Peta</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-geotag-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: INSPEKSI HARIAN & CHECKLIST SOP-OPS-WHM-001
+    ==================================================================== -->
+    <section id="tab-inspeksi" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Checklist SOP -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-navy-800">Checklist Inspeksi Harian (SOP-OPS-WHM-001)</h2>
+              <p class="text-xs text-slate-500">Verifikasi kesiapan personel, peralatan & prosedur patroli</p>
+            </div>
+            <button type="button" onclick="resetChecklist()" class="text-xs font-semibold text-blue-600 hover:underline">Reset</button>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-600">Progres Kesiapan SOP</span>
+              <span id="checklist-progress-text" class="text-navy-800">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="checklist-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="checklist-container" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- Form Input Sesi Inspeksi -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="mb-4">
+            <h2 class="text-sm font-bold text-navy-800">Form Pencatatan Sesi Inspeksi Harian (DB_INSPEKSI)</h2>
+            <p class="text-xs text-slate-500">Isi data aktual petugas patroli, cakupan luas unik (hektar), dan koordinat geotag</p>
+          </div>
+
+          <form id="form-inspection" onsubmit="handleInspectionSubmit(event)" class="space-y-3.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="ins-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+                <select id="ins-airport" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="UPG">UPG — Sultan Hasanuddin</option>
+                  <option value="CGK">CGK — Soekarno-Hatta</option>
+                  <option value="SUB">SUB — Juanda Surabaya</option>
+                </select>
+              </div>
+              <div>
+                <label for="ins-date" class="block font-semibold text-slate-700 mb-1">Tanggal Inspeksi *</label>
+                <input type="date" id="ins-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="ins-shift" class="block font-semibold text-slate-700 mb-1">Shift Patroli *</label>
+                <select id="ins-shift" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Pagi">Pagi (06:00–12:00)</option>
+                  <option value="Siang">Siang (12:00–15:30)</option>
+                  <option value="Sore" selected>Sore (15:30–18:30)</option>
+                  <option value="Malam">Malam (18:30–06:00)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-start" class="block font-semibold text-slate-700 mb-1">Jam Mulai *</label>
+                <input type="time" id="ins-start" value="16:30" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="ins-end" class="block font-semibold text-slate-700 mb-1">Jam Selesai *</label>
+                <input type="time" id="ins-end" value="17:45" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="ins-inspector" class="block font-semibold text-slate-700 mb-1">Nama Petugas Inspektor *</label>
+                <input type="text" id="ins-inspector" name="inspector" placeholder="Contoh: Budi Santoso (WHM-014)" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="ins-coordinator" class="block font-semibold text-slate-700 mb-1">Koordinator / Validator *</label>
+                <input type="text" id="ins-coordinator" name="coordinator" value="Nurul Hidayah (WHM-007)" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="ins-weather" class="block font-semibold text-slate-700 mb-1">Cuaca & Visibilitas *</label>
+                <input type="text" id="ins-weather" value="Berawan sore (Vis. 9 km, Angin 8 kt)" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="ins-planned-ha" class="block font-semibold text-slate-700 mb-1">Luas Terencana (ha) *</label>
+                <input type="number" step="0.1" id="ins-planned-ha" value="86.5" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="ins-actual-ha" class="block font-semibold text-slate-700 mb-1">Luas Unik Tercakup (ha) *</label>
+                <input type="number" step="0.1" id="ins-actual-ha" value="86.5" required
+                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="ins-route" class="block font-semibold text-slate-700 mb-1">Rute / Kode Grid Diperiksa *</label>
+              <input type="text" id="ins-route" value="UPG-RWY-01, TWY-01, APR-01, VEG-01" required
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+
+            <!-- Geotag GPS Realtime Box -->
+            <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy-800 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Geotag GPS Realtime Sesi Inspeksi
+                </span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="captureRealtimeGPS('ins')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold">
+                    Ambil GPS Realtime
+                  </button>
+                  <button type="button" onclick="useAirportRefGPS('ins')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold">
+                    Titik Referensi Bandara
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="ins-lat" placeholder="Latitude (mis. -5.0616)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                <input type="text" id="ins-lng" placeholder="Longitude (mis. 119.5540)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                <input type="text" id="ins-acc" placeholder="Akurasi (± meter)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+              </div>
+              <div id="ins-gps-status" class="text-[11px] text-slate-600">Klik "Ambil GPS Realtime" untuk mengunci koordinat lokasi patroli Anda.</div>
+            </div>
+
+            <!-- Eviden Kamera Langsung Sesi Inspeksi -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy-800">Eviden Foto Patroli (Kamera Langsung / Galeri)</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="openCameraModal('ins')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Buka Kamera Langsung</span>
+                  </button>
+                  <label class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold cursor-pointer">
+                    <span>Pilih File</span>
+                    <input type="file" id="ins-photo" accept="image/*" capture="environment" onchange="handlePhotoStamp(event, 'ins')" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div id="ins-photo-preview-wrap" class="hidden flex items-center gap-3 pt-1">
+                <img id="ins-photo-preview" alt="Preview Eviden Inspeksi" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
+                <span id="ins-photo-filename" class="text-[11px] font-mono text-slate-700 break-all"></span>
+              </div>
+            </div>
+
+            <div>
+              <label for="ins-notes" class="block font-semibold text-slate-700 mb-1">Hasil Inspeksi & Catatan Keterbatasan Lapangan</label>
+              <textarea id="ins-notes" rows="2" placeholder="Catat kondisi habitat, area tergenang (Uninspected Area), atau ringkasan hasil patroli..."
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">Seluruh petak terverifikasi aman.</textarea>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold shadow-sm transition">
+                Simpan Sesi Inspeksi & Sinkronkan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabel Log Inspeksi Harian -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Rekapitulasi Log Inspeksi Harian (DB_INSPEKSI)</h2>
+            <p class="text-xs text-slate-500">Menampilkan seluruh sesi inspeksi yang tercatat sesuai bandara terpilih</p>
+          </div>
+          <span id="badge-ins-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold">0 Sesi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-navy-800 text-white">
+                <th class="p-2.5 rounded-tl-xl">Inspection ID</th>
+                <th class="p-2.5">Bandara & Tanggal</th>
+                <th class="p-2.5">Shift & Jam</th>
+                <th class="p-2.5">Petugas & Validator</th>
+                <th class="p-2.5 text-center">Cakupan Unik</th>
+                <th class="p-2.5 text-center">Temuan / Individu</th>
+                <th class="p-2.5 rounded-tr-xl">Catatan Lapangan & Geotag</th>
+              </tr>
+            </thead>
+            <tbody id="inspections-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: LOG SATWA & MITIGASI REAL-TIME (DB_SIGHTING)
+    ==================================================================== -->
+    <section id="tab-sighting" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+        <div class="mb-4">
+          <h2 class="text-sm font-bold text-navy-800">Form Pencatatan Temuan Satwa & Mitigasi Real-Time (DB_SIGHTING)</h2>
+          <p class="text-xs text-slate-500">Pilih spesies dari daftar standar 72 takson wildlife, kunci koordinat GPS realtime, dan catat tindakan mitigasi</p>
+        </div>
+
+        <form id="form-sighting" onsubmit="handleSightingSubmit(event)" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="sgt-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+              <select id="sgt-airport" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="UPG">UPG — Sultan Hasanuddin</option>
+                <option value="CGK">CGK — Soekarno-Hatta</option>
+                <option value="SUB">SUB — Juanda Surabaya</option>
+              </select>
+            </div>
+            <div>
+              <label for="sgt-date" class="block font-semibold text-slate-700 mb-1">Tanggal Observasi *</label>
+              <input type="date" id="sgt-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="sgt-time" class="block font-semibold text-slate-700 mb-1">Waktu Observasi *</label>
+              <input type="time" id="sgt-time" value="16:50" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="sgt-zone" class="block font-semibold text-slate-700 mb-1">Zonasi Risiko *</label>
+              <select id="sgt-zone" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="Zona Merah (Runway & Taxiway)">Zona Merah (Runway & Taxiway)</option>
+                <option value="Zona Oranye (Apron & Stand)">Zona Oranye (Apron & Stand)</option>
+                <option value="Zona Kuning (Vegetasi & Perimeter)">Zona Kuning (Vegetasi & Perimeter)</option>
+                <option value="Zona Biru (Eksternal 13 km)">Zona Biru (Eksternal 13 km)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="sgt-area-type" class="block font-semibold text-slate-700 mb-1">Tipe Area *</label>
+              <select id="sgt-area-type" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="Runway/Runway Strip">Runway / Runway Strip</option>
+                <option value="Taxiway">Taxiway</option>
+                <option value="Apron">Apron / Aircraft Stand</option>
+                <option value="Vegetasi/Drainase">Vegetasi / Saluran Drainase</option>
+                <option value="Perimeter">Pagar Perimeter</option>
+                <option value="Eksternal 13 km">Eksternal (Radius 13 km)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="sgt-grid" class="block font-semibold text-slate-700 mb-1">Lokasi Spesifik / Kode Grid *</label>
+              <input type="text" id="sgt-grid" placeholder="Contoh: UPG-RWY-01 (Rumput sisi Barat RWY 03/21)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+
+          <!-- Species Dropdown with Quick Search (72 Wildlife Species) -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4">
+                <label for="sgt-species-search" class="block font-semibold text-slate-700 mb-1">Cari Cepat Spesies (72 Daftar Baku)</label>
+                <input type="text" id="sgt-species-search" oninput="filterSpeciesDropdown()" placeholder="Ketik nama latin / lokal..."
+                       class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-8">
+                <label for="sgt-species-select" class="block font-semibold text-slate-700 mb-1">Pilih Spesies Satwa Liar (Dropdown) *</label>
+                <select id="sgt-species-select" onchange="handleSpeciesSelectChange()" required
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+              </div>
+            </div>
+            <div id="sgt-species-manual-wrap" class="hidden">
+              <label for="sgt-species-manual" class="block font-semibold text-slate-700 mb-1">Ketik Nama Spesies Manual *</label>
+              <input type="text" id="sgt-species-manual" placeholder="Masukkan nama ilmiah & nama lokal satwa..."
+                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="sgt-count" class="block font-semibold text-slate-700 mb-1">Jumlah Individu (Ekor) *</label>
+              <input type="number" min="1" id="sgt-count" value="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="sgt-behavior" class="block font-semibold text-slate-700 mb-1">Perilaku Satwa *</label>
+              <select id="sgt-behavior" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="Terbang/Melintas">Terbang / Melintas</option>
+                <option value="Mencari Makan">Mencari Makan (Foraging)</option>
+                <option value="Bertengger/Istirahat">Bertengger / Istirahat</option>
+                <option value="Melintas Darat">Melintas Darat (Mamalia/Reptil)</option>
+                <option value="Bangkai/FOD Biologis">Bangkai / FOD Biologis</option>
+              </select>
+            </div>
+            <div>
+              <label for="sgt-sms-index" class="block font-semibold text-slate-700 mb-1">Indeks SMS (PM 62/2017) *</label>
+              <select id="sgt-sms-index" onchange="syncRiskFromSmsIndex()" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="5A">5A — Frequent × Catastrophic (Kritis)</option>
+                <option value="5B">5B — Frequent × Hazardous (Kritis)</option>
+                <option value="4A">4A — Occasional × Catastrophic (Kritis)</option>
+                <option value="4B" selected>4B — Occasional × Hazardous (Tinggi)</option>
+                <option value="5C">5C — Frequent × Major (Tinggi)</option>
+                <option value="3A">3A — Remote × Catastrophic (Tinggi)</option>
+                <option value="4C">4C — Occasional × Major (Sedang)</option>
+                <option value="3B">3B — Remote × Hazardous (Sedang)</option>
+                <option value="3C">3C — Remote × Major (Sedang)</option>
+                <option value="2B">2B — Improbable × Hazardous (Sedang)</option>
+                <option value="3D">3D — Remote × Minor (Rendah)</option>
+                <option value="2C">2C — Improbable × Major (Rendah)</option>
+                <option value="1D">1D — Extr. Improbable × Minor (Rendah)</option>
+              </select>
+            </div>
+            <div>
+              <label for="sgt-risk" class="block font-semibold text-slate-700 mb-1">Tingkat Risiko Regulasi (SKEP/223/X/2009) *</label>
+              <select id="sgt-risk" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold">
+                <option value="Kritis">Kritis — Unacceptable Risk (5A, 5B, 4A)</option>
+                <option value="Tinggi" selected>Tinggi — High Risk / Tolerable w/ Mitigation (5C, 4B, 3A)</option>
+                <option value="Sedang">Sedang — Moderate Risk / Tolerable w/ Mitigation (4C, 3B–3C)</option>
+                <option value="Rendah">Rendah — Acceptable Risk (3D, 2C–2E, 1B–1E)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="sgt-response" class="block font-semibold text-slate-700 mb-1">Waktu Respons (Menit) *</label>
+              <input type="number" min="0" step="1" id="sgt-response" value="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="sgt-proximity" class="block font-semibold text-slate-700 mb-1">Kedekatan dengan Pergerakan Pesawat *</label>
+              <input type="text" id="sgt-proximity" value="Di dalam Runway Strip (±75 m dari centerline)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="sgt-attractant" class="block font-semibold text-slate-700 mb-1">Kondisi Atraktan / Habitat</label>
+              <input type="text" id="sgt-attractant" value="Vegetasi / serangga / genangan air" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label for="sgt-mitigation" class="block font-semibold text-slate-700 mb-1">Tindakan Mitigasi & Eskalasi Real-Time *</label>
+            <input type="text" id="sgt-mitigation" value="Akustik (Sound Cannon) & Visual (Strobe Light); koordinasi ATC/AMC; satwa menjauh" required
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+
+          <!-- Geotag GPS Realtime + Live Camera Capture -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy-800">Geotag GPS Realtime Temuan</span>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="captureRealtimeGPS('sgt')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold">
+                    Ambil GPS Realtime
+                  </button>
+                  <button type="button" onclick="useAirportRefGPS('sgt')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold">
+                    Titik Ref. Bandara
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <input type="text" id="sgt-lat" placeholder="Latitude" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                <input type="text" id="sgt-lng" placeholder="Longitude" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+                <input type="text" id="sgt-acc" placeholder="Akurasi (m)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+              </div>
+              <div id="sgt-gps-status" class="text-[11px] text-slate-600">Koordinat GPS akan otomatis terisi ke rekapitulasi geotag.</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy-800">Eviden Foto Lapangan (Stempel GPS & Waktu)</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="openCameraModal('sgt')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Kamera Langsung</span>
+                  </button>
+                  <label class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold cursor-pointer">
+                    <span>Unggah Galeri</span>
+                    <input type="file" id="sgt-photo" accept="image/*" capture="environment" onchange="handlePhotoStamp(event, 'sgt')" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div id="sgt-photo-preview-wrap" class="hidden flex items-center gap-3 pt-1">
+                <img id="sgt-photo-preview" alt="Preview Geotag" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
+                <span id="sgt-photo-filename" class="text-[11px] font-mono text-slate-700 break-all"></span>
+              </div>
+              <div id="sgt-photo-hint" class="text-[11px] text-slate-500">Gunakan <b>Kamera Langsung</b> untuk memotret temuan secara real-time dengan stempel koordinat GPS.</div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold shadow-sm transition">
+              Simpan Log Satwa & Sinkronkan ke Sheets
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Log Sighting -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Daftar Log Satwa & Mitigasi (DB_SIGHTING)</h2>
+            <p class="text-xs text-slate-500">Pemantauan SLA waktu respons (≤ 5 menit) dan bukti dokumentasi geotag</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="filter-sighting-risk" onchange="renderSightingsTable()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold">
+              <option value="ALL">Semua Tingkat Risiko (PM 62/2017)</option>
+              <option value="Kritis">Kritis — Unacceptable (5A, 5B, 4A)</option>
+              <option value="Tinggi">Tinggi — High Risk (5C, 4B, 3A)</option>
+              <option value="Sedang">Sedang — Moderate Risk (4C, 3B–3C)</option>
+              <option value="Rendah">Rendah — Acceptable Risk (3D, 2C–1E)</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-navy-800 text-white">
+                <th class="p-2.5 rounded-tl-xl">Sighting ID</th>
+                <th class="p-2.5">Bandara & Waktu</th>
+                <th class="p-2.5">Zona & Lokasi Grid</th>
+                <th class="p-2.5">Spesies & Jumlah</th>
+                <th class="p-2.5 text-center">Risiko</th>
+                <th class="p-2.5 text-center">Respons</th>
+                <th class="p-2.5 rounded-tr-xl">Mitigasi & Koordinat Geotag</th>
+              </tr>
+            </thead>
+            <tbody id="sightings-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: TIKET TINDAK LANJUT HABITAT LINTAS UNIT (DB_TINDAKAN)
+    ==================================================================== -->
+    <section id="tab-tindakan" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+        <div class="mb-4">
+          <h2 class="text-sm font-bold text-navy-800">Penerbitan Tiket Tindak Lanjut Habitat & Fasilitas (DB_TINDAKAN)</h2>
+          <p class="text-xs text-slate-500">Pengendalian atraktan (rumput, genangan air, pagar perimeter, sampah/remah apron) sesuai PR 21/2023</p>
+        </div>
+
+        <form id="form-action" onsubmit="handleActionSubmit(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="act-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+              <select id="act-airport" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="UPG">UPG — Sultan Hasanuddin</option>
+                <option value="CGK">CGK — Soekarno-Hatta</option>
+                <option value="SUB">SUB — Juanda Surabaya</option>
+              </select>
+            </div>
+            <div>
+              <label for="act-location" class="block font-semibold text-slate-700 mb-1">Lokasi Grid *</label>
+              <input type="text" id="act-location" placeholder="Contoh: UPG-VEG-01 (Sisi Selatan)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="act-type" class="block font-semibold text-slate-700 mb-1">Jenis Temuan / Atraktan *</label>
+              <select id="act-type" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="Genangan Air / Drainase">Genangan Air / Drainase</option>
+                <option value="Celah / Kerusakan Pagar Perimeter">Celah / Kerusakan Pagar Perimeter</option>
+                <option value="Vegetasi / Rumput Tinggi (>30 cm)">Vegetasi / Rumput Tinggi (&gt;30 cm)</option>
+                <option value="Sampah / Sisa Makanan Apron">Sampah / Sisa Makanan Apron</option>
+                <option value="Sarang Burung pada Struktur">Sarang Burung pada Struktur</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="act-desc" class="block font-semibold text-slate-700 mb-1">Deskripsi Temuan & Tindakan Korektif *</label>
+              <input type="text" id="act-desc" placeholder="Uraikan temuan & langkah perbaikan..." required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="act-effect" class="block font-semibold text-slate-700 mb-1">Metode Effectiveness Check *</label>
+              <input type="text" id="act-effect" placeholder="Contoh: Verifikasi visual & cek akses patroli shift pagi" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="act-unit" class="block font-semibold text-slate-700 mb-1">Unit Penanggung Jawab *</label>
+              <input type="text" id="act-unit" placeholder="Contoh: Teknik Sipil & Drainase" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="act-pic" class="block font-semibold text-slate-700 mb-1">Nama PIC *</label>
+              <input type="text" id="act-pic" placeholder="Contoh: Ir. Zainal Abidin" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="act-target" class="block font-semibold text-slate-700 mb-1">Target Selesai *</label>
+              <input type="date" id="act-target" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <div>
+              <label for="act-status" class="block font-semibold text-slate-700 mb-1">Status Awal *</label>
+              <select id="act-status" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                <option value="Terbuka">Terbuka</option>
+                <option value="Dalam Proses">Dalam Proses</option>
+                <option value="Selesai / Terverifikasi">Selesai / Terverifikasi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold shadow-sm transition">
+              Terbitkan Tiket Tindak Lanjut
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Pemantauan Tiket -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Pemantauan Tiket Tindak Lanjut Lintas Unit (DB_TINDAKAN)</h2>
+            <p class="text-xs text-slate-500">Klik tombol status untuk memperbarui progres tiket secara langsung</p>
+          </div>
+          <span id="badge-act-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold">0 Tiket</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-navy-800 text-white">
+                <th class="p-2.5 rounded-tl-xl">Action ID</th>
+                <th class="p-2.5">Bandara & Lokasi</th>
+                <th class="p-2.5">Temuan & Tindakan Korektif</th>
+                <th class="p-2.5">Unit & PIC</th>
+                <th class="p-2.5 text-center">Target</th>
+                <th class="p-2.5 text-center">Status</th>
+                <th class="p-2.5 rounded-tr-xl">Effectiveness Check & Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="actions-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 5: FORMULIR PELAPORAN BIRD / WILDLIFE STRIKE (KP 468/2011)
+    ==================================================================== -->
+    <section id="tab-strike" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-navy-800">Formulir Pelaporan Bird / Wildlife Strike (KP 468 Tahun 2011 • AC CASR 139-15)</h2>
+            <p class="text-xs text-slate-500">Standar pelaporan insiden serangan satwa & temuan bangkai di runway (ICAO IBIS & SMS PM 62/2017)</p>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Wajib Lapor SMS & Dirjen Hubud</span>
+        </div>
+
+        <form id="form-strike" onsubmit="handleStrikeSubmit(event)" class="space-y-4 text-xs">
+          <!-- Bagian A -->
+          <div class="rounded-xl border border-slate-200 p-3.5 space-y-3">
+            <h3 class="font-bold text-navy-800">Bagian A — Identitas Pelapor, Bandar Udara & Kategori Kejadian</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+                <select id="str-airport" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                  <option value="UPG">UPG — Sultan Hasanuddin (WAAA)</option>
+                  <option value="CGK">CGK — Soekarno-Hatta (WIII)</option>
+                  <option value="SUB">SUB — Juanda Surabaya (WARR)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Tanggal & Waktu Kejadian *</label>
+                <input type="text" id="str-datetime" value="2026-12-13 17:15 WITA" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Kategori Laporan *</label>
+                <select id="str-category" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                  <option value="Unconfirmed Strike / Bangkai di Runway">Unconfirmed Strike / Bangkai di Runway</option>
+                  <option value="Confirmed Bird/Wildlife Strike">Confirmed Bird/Wildlife Strike (Laporan Pilot)</option>
+                  <option value="Near-Miss / Serious Wildlife Incident">Near-Miss / Serious Wildlife Incident</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Pelapor & Unit *</label>
+                <input type="text" id="str-reporter" value="Rahman Hakim (WHM-021) — Ops Sisi Udara" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Validator WHM / SMS *</label>
+                <input type="text" id="str-validator" value="Nurul Hidayah (WHM-007) & Unit Safety (SMS)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian B -->
+          <div class="rounded-xl border border-slate-200 p-3.5 space-y-3">
+            <h3 class="font-bold text-navy-800">Bagian B — Informasi Pesawat Udara & Fase Penerbangan</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Operator / Maskapai</label>
+                <input type="text" id="str-operator" value="Dalam Verifikasi Log ATC/AMC" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Tipe Pesawat & Registrasi</label>
+                <input type="text" id="str-aircraft" value="N/A (Temuan bangkai di aspal runway)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Fase Penerbangan</label>
+                <select id="str-phase" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                  <option value="Tidak Diketahui (Bangkai di Runway)">Tidak Diketahui (Bangkai di Runway)</option>
+                  <option value="Take-off Run">Take-off Run</option>
+                  <option value="Climb">Climb</option>
+                  <option value="Approach">Approach</option>
+                  <option value="Landing Roll">Landing Roll</option>
+                  <option value="Taxi">Taxi</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Bagian Pesawat Terdampak</label>
+                <input type="text" id="str-part" value="Tidak ada laporan kerusakan pesawat" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Dampak terhadap Operasi Penerbangan</label>
+                <input type="text" id="str-effect" value="Penutupan sementara runway 6 menit untuk evakuasi bangkai & FOD clear" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian C & D -->
+          <div class="rounded-xl border border-slate-200 p-3.5 space-y-3">
+            <h3 class="font-bold text-navy-800">Bagian C & D — Spesies, Lokasi Geotag, Mitigasi & Tindak Lanjut SMS</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Lokasi Spesifik / Runway *</label>
+                <input type="text" id="str-location" value="UPG-RWY-01 (Aspal aktif Sta. 0+850)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Jenis / Spesies Satwa *</label>
+                <input type="text" id="str-species" value="Bangkai Burung (Identifikasi Sementara: Camar/Pantai Kecil)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Jumlah & Estimasi Massa *</label>
+                <input type="text" id="str-mass" value="1 ekor (±150–300 g)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
+              <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-navy-800">Koordinat Geotag & Foto Eviden Kejadian</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="captureRealtimeGPS('str')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold">
+                    Ambil GPS Realtime
+                  </button>
+                  <button type="button" onclick="openCameraModal('str')" class="px-2.5 py-1 rounded-lg bg-navy-800 text-white font-semibold">
+                    Kamera Langsung
+                  </button>
+                </div>
+              </div>
+              <input type="text" id="str-lat" value="-5.0616" placeholder="Latitude" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+              <input type="text" id="str-lng" value="119.5540" placeholder="Longitude" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+              <input type="text" id="str-acc" value="5" placeholder="Akurasi (m)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5" />
+              <div id="str-photo-preview-wrap" class="sm:col-span-3 hidden flex items-center gap-3 pt-1">
+                <img id="str-photo-preview" alt="Preview Eviden Strike" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
+                <span id="str-photo-filename" class="text-[11px] font-mono text-slate-700 break-all"></span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kronologi Mitigasi, Evakuasi FOD & Eskalasi SMS *</label>
+              <textarea id="str-chronology" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2">Eskalasi real-time ke ATC, AMC & SMS (1 mnt); evakuasi bangkai ke kantong biologis & penyapuan FOD selesai dalam 6 menit (runway clear).</textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold shadow-sm transition">
+              Simpan Laporan Strike (KP 468/2011) & Sinkronkan
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Daftar Laporan Strike -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-navy-800">Register Pelaporan Bird / Wildlife Strike (DB_STRIKE_KP468)</h2>
+          <span id="badge-str-count" class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">0 Laporan</span>
+        </div>
+        <div id="strike-reports-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 6: GENERATOR LAPORAN BULANAN & KEPATUHAN REGULASI
+    ==================================================================== -->
+    <section id="tab-laporan" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-sm font-bold text-navy-800">Generator Laporan Bulanan WHMP Otomatis</h2>
+          <p class="text-xs text-slate-500">Menyusun laporan manajerial sesuai pilihan bandara di toolbar atas dan 7 landasan regulasi</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition">
+            Cetak / Simpan PDF Laporan
+          </button>
+        </div>
+      </div>
+
+      <div id="monthly-report-container" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs print-clean space-y-6"></div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL PENGATURAN GOOGLE SPREADSHEET & APPS SCRIPT GENERATOR
+  ====================================================================== -->
+  <div id="sheets-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 class="text-base font-bold">Integrasi & Sinkronisasi Google Spreadsheet (7 Tab Otomatis)</h3>
+          <p class="text-xs text-blue-200">DB_INSPEKSI, DB_SIGHTING, DB_TINDAKAN, DB_STRIKE_KP468 + 3 Tab Rekapitulasi Otomatis</p>
+        </div>
+        <button type="button" onclick="closeSheetsModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs">
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold text-navy-800">1. Konfigurasi Tautan Google Spreadsheet & Web App URL</h4>
+          <div>
+            <label for="cfg-sheets-url" class="block font-semibold text-slate-700 mb-1">URL Google Spreadsheet *</label>
+            <input type="url" id="cfg-sheets-url"
+                   value="https://docs.google.com/spreadsheets/d/19qPjq9h18JJuZX0X4PrJeiTuiUvV3-gUyyeMu9haZMM/edit?gid=0#gid=0"
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs" />
+          </div>
+          <div>
+            <label for="cfg-webapp-url" class="block font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (Wajib berakhiran <code class="text-rose-600">/exec</code>) *</label>
+            <input type="url" id="cfg-webapp-url"
+                   placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs" />
+            <p class="text-[11px] text-amber-700 mt-1">
+              Penting: Jangan tempelkan URL halaman editor (<code>/home/projects/.../edit</code>). Gunakan URL dari menu <b>Deploy &rarr; New deployment &rarr; Web app</b> yang berakhiran <code>/exec</code>.
+            </p>
+          </div>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="cfg-autosync" checked class="rounded text-blue-600" />
+            <span>Aktifkan pencatatan otomatis (Auto-Sync) ke Google Spreadsheet setiap kali data disimpan</span>
+          </label>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="saveSheetsConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+              Simpan Konfigurasi
+            </button>
+            <button type="button" onclick="pullFromGoogleSheets(true)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">
+              Tarik Data dari Spreadsheet (Live Sync)
+            </button>
+            <button type="button" onclick="syncAllToGoogleSheets()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold">
+              Kirim Semua Data ke Spreadsheet
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-navy-800">2. Skrip Google Apps Script Siap Salin (Code.gs — Two-Way Sync)</h4>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white font-bold">
+              Salin Skrip Apps Script
+            </button>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-950 space-y-1">
+            <div class="font-bold">Cara Pemasangan & Pembaruan Deployment (Wajib New Version):</div>
+            <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
+              <li>Klik <b>Salin Skrip Apps Script</b> di kanan atas.</li>
+              <li>Buka editor Apps Script Anda, ganti seluruh isi lama di <code>Code.gs</code>, lalu tekan <b>Save</b>.</li>
+              <li>Klik <b>Deploy &rarr; Manage deployments &rarr; Edit (ikon pensil) &rarr; Version: New version &rarr; Deploy</b> (atau <b>New deployment &rarr; Web app</b> dengan akses <i>Anyone</i>) agar fitur pembacaan data langsung dari Spreadsheet aktif.</li>
+              <li>Tempel URL <code>/exec</code> ke kolom di atas, lalu klik <b>Simpan Konfigurasi</b>.</li>
+            </ol>
+          </div>
+          <textarea id="apps-script-code" readonly rows="11"
+                    class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-300 font-mono text-[11px] p-3 focus:outline-none"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KAMERA PERANGKAT LANGSUNG (LIVE WEBRTC CAMERA CAPTURE)
+  ====================================================================== -->
+  <div id="camera-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Kamera Eviden Lapangan (Geotag Otomatis)</h3>
+          <p id="camera-modal-subtitle" class="text-[11px] text-blue-200">Arahkan kamera ke objek satwa / habitat / FOD</p>
+        </div>
+        <button type="button" onclick="closeCameraModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 bg-slate-900">
+        <div class="relative rounded-xl overflow-hidden bg-black aspect-video flex items-center justify-center">
+          <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+          <canvas id="camera-canvas" class="hidden"></canvas>
+          <div id="camera-live-overlay" class="absolute bottom-2 left-2 right-2 bg-black/65 text-white text-[10px] font-mono px-2.5 py-1 rounded-lg">
+            Menyiapkan koordinat GPS & stempel waktu...
+          </div>
+        </div>
+        <div id="camera-error-box" class="hidden rounded-xl bg-amber-950/90 border border-amber-500/50 text-amber-200 p-3 text-xs"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="switchCameraFacing()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">
+            Putar Kamera (Depan/Belakang)
+          </button>
+          <button type="button" onclick="captureCameraPhoto()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md">
+            Ambil Foto & Stempel Geotag
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+  ====================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. MASTER DATA: 72 WILDLIFE SPECIES & AIRPORT REFERENCES
+    // -----------------------------------------------------------------------
+    const WILDLIFE_SPECIES_LIST = [
+      "Acridotheres Javanicus (Kerak Kerbau)",
+      "Actitis Hypoleucos (Trinil Pantai)",
+      "Alcedo Meninting (Raja Udang Meninting)",
+      "Amaurornis Phoenicurus (Kareo Padi)",
+      "Anastomus Oscitans (Bangau Nganga)",
+      "Anhinga Melanogaster (Pecuk Ular Asia)",
+      "Anjing",
+      "Anthreptes Malacensis (Burung Madu Kelapa)",
+      "Anthus Rufulus (Apung Sawah)",
+      "Aplonis Panayensis (Perling Kumbang)",
+      "Apus Nipalensis (Kapinis Rumah)",
+      "Ardea Alba (Kuntul Besar)",
+      "Ardea Cinerea (Cangak Abu)",
+      "Ardea Intermedia (Kuntul Perak)",
+      "Ardea Purpurea (Cangak Merah)",
+      "Ardeola Speciosa (Blekok Sawah)",
+      "Artamus Leucorynchus (Kekep Babi)",
+      "Babi",
+      "Biawak",
+      "Bubulcus Ibis (Kuntul Kerbau)",
+      "Butorides Striata (Kokokan Laut)",
+      "Cacomantis Merulinus (Wiwik Kelabu)",
+      "Caprimulgus Affinis (Cabak Kota)",
+      "Centropus Bengalensis (Bubut Alang-Alang)",
+      "Charadrius Dubius (Cerek Kalung Kecil)",
+      "Charadrius Javanicus (Cerek Jawa)",
+      "Cinnyris Jugularis (Burung Madu Sriganti)",
+      "Circus Spilonotus (Elang Rawa Timur)",
+      "Cisticola Juncidis (Cici Padi)",
+      "Collocalia Linchi (Walet Linci)",
+      "Columbia Livia (Merpati Batu)",
+      "Dicaeum Trochileum (Cabai Jawa)",
+      "Dicrurus Annectens (Srigunting Gagak)",
+      "Dicrurus Macrocercus (Srigunting Hitam)",
+      "Egretta Garzetta (Kuntul Kecil)",
+      "Elanus Caeruleus (Elang Tikus)",
+      "Geopelia Striata (Perkutut Jawa)",
+      "Gerygone Sulphurea (Remetuk Laut)",
+      "Glareola Maldivarum (Terik Asia)",
+      "Halcyon Cyanoventris (Cekakak Jawa)",
+      "Haliaeetus Leucogaster (Elang Laut Dada Putih)",
+      "Haliastur Indus (Elang Bondol)",
+      "Hirundo Daurica (Layang-Layang Gua)",
+      "Hirundo Rustica (Layang-Layang Api)",
+      "Hirundo Tahitica (Layang-Layang Batu)",
+      "Ixobrychus Cinnamomeus (Bambangan Merah)",
+      "Ixobrychus Sinensis (Bambangan Kuning)",
+      "Kucing",
+      "Kura-kura (ordo testudines)",
+      "Lanius Schach (Bentet Kelabu)",
+      "Lebah",
+      "Lonchura Maja (Bondol Haji)",
+      "Lonchura Punctulata (Bondol Peking)",
+      "Merops Philippinus (Kirik-Kirik Laut)",
+      "Merops Viridis (Kirik-Kirik Biru)",
+      "Microcarbo Niger (Pecuk-Padi Kecil)",
+      "Mirafra Javanica (Branjangan Jawa)",
+      "Monyet",
+      "Mycteria Cinerea (Bangau Bluwok)",
+      "Nycticorax Nycticorax (Kowak Hijau)",
+      "Orthotomus Ruficeps (Cinenen Kelabu)",
+      "Passer Montanus (Burung Gereja Eurasia)",
+      "Pycnonotus Aurigaster (Cucak Kutilang)",
+      "Pycnonotus Goiavier (Merbah Cerukcuk)",
+      "Sternula Albifrons (Dara Laut-Kecil)",
+      "Streptopelia Bitorquata (Dederuk Jawa)",
+      "Streptopelia Chinensis (Tekukur Biasa)",
+      "Treron Vernans (Punai Gading)",
+      "Tringa Glareola (Trinil Semak)",
+      "Turnix Suscitator (Gemak Loreng)",
+      "Ular",
+      "Presbytis natunae (Kekah natuna)",
+      "Bangkai Burung / Sisa Biologis (Carcass / FOD)"
+    ];
+
+    const AIRPORT_META = {
+      UPG: {
+        name: "Bandar Udara Internasional Sultan Hasanuddin (UPG)",
+        icao: "WAAA",
+        lat: -5.0616,
+        lng: 119.5540,
+        plannedHa: 86.5
+      },
+      CGK: {
+        name: "Bandar Udara Internasional Soekarno-Hatta (CGK)",
+        icao: "WIII",
+        lat: -6.1256,
+        lng: 106.6559,
+        plannedHa: 145.0
+      },
+      SUB: {
+        name: "Bandar Udara Internasional Juanda Surabaya (SUB)",
+        icao: "WARR",
+        lat: -7.3798,
+        lng: 112.7868,
+        plannedHa: 98.0
+      },
+      ALL: {
+        name: "Konsolidasi Multi-Bandara (UPG, CGK, SUB)",
+        icao: "ALL",
+        lat: -5.0616,
+        lng: 119.5540,
+        plannedHa: 329.5
+      }
+    };
+
+    const SOP_CHECKLIST_ITEMS = [
+      { id: "chk-1", phase: "Pra-Inspeksi", text: "Koordinasi radio & izin masuk pergerakan (clearance) dengan ATC / AMC" },
+      { id: "chk-2", phase: "Pra-Inspeksi", text: "Verifikasi fungsi kendaraan patroli, lampu rotary, teropong, & kamera geotag" },
+      { id: "chk-3", phase: "Pra-Inspeksi", text: "Pemeriksaan alat pengusir satwa (Sound Cannon, Strobe Light, Laser, Pyrotechnic)" },
+      { id: "chk-4", phase: "Pelaksanaan", text: "Patroli sistematis seluruh petak grid terencana (Runway, Taxiway, Apron, Vegetasi, Perimeter)" },
+      { id: "chk-5", phase: "Pelaksanaan", text: "Identifikasi spesies baku, hitung jumlah individu aktual, & catat perilaku/kedekatan pesawat" },
+      { id: "chk-6", phase: "Pelaksanaan", text: "Eskalasi real-time (≤ 5 menit) & pembersihan segera bangkai/FOD di movement area" },
+      { id: "chk-7", phase: "Pasca-Inspeksi", text: "Penerbitan tiket tindak lanjut atraktan (genangan, rumput >30 cm, celah pagar)" },
+      { id: "chk-8", phase: "Pasca-Inspeksi", text: "Validasi logbook oleh Koordinator WHM & sinkronisasi ke Google Spreadsheet" }
+    ];
+
+    const DEFAULT_SPREADSHEET_ID = "19qPjq9h18JJuZX0X4PrJeiTuiUvV3-gUyyeMu9haZMM";
+    const DEFAULT_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_SPREADSHEET_ID}/edit?gid=0#gid=0`;
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE & SEED DATA
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = "whmp_command_center_state_v4";
+
+    const DEFAULT_STATE = {
+      selectedAirport: "UPG",
+      selectedZone: "ALL",
+      checklistState: {
+        "chk-1": true, "chk-2": true, "chk-3": true, "chk-4": true,
+        "chk-5": true, "chk-6": true, "chk-7": true, "chk-8": true
+      },
+      sheetsConfig: {
+        spreadsheetUrl: DEFAULT_SPREADSHEET_URL,
+        webAppUrl: "",
+        autoSync: true
+      },
+      inspections: [
+        {
+          id: "UPG-INS-20261213-S01",
+          airport: "UPG",
+          date: "2026-12-13",
+          shift: "Sore",
+          startTime: "16:30",
+          endTime: "17:45",
+          inspector: "Rahman Hakim (WHM-021)",
+          coordinator: "Nurul Hidayah (WHM-007)",
+          weather: "Berawan sore (Vis. 9 km, Angin 8 kt)",
+          plannedHa: 86.5,
+          actualHa: 83.5,
+          route: "UPG-RWY-01, TWY-01, APR-01, VEG-01",
+          lat: "-5.0616",
+          lng: "119.5540",
+          acc: "6",
+          notes: "3,0 ha UPG-VEG-01 tergenang air; 1 bangkai burung di RWY-01 Sta. 0+850 dievakuasi (UPG-STR-20261213-001)."
+        },
+        {
+          id: "CGK-INS-20261213-P01",
+          airport: "CGK",
+          date: "2026-12-13",
+          shift: "Pagi",
+          startTime: "06:30",
+          endTime: "08:00",
+          inspector: "Dimas Pratama (WHM-011)",
+          coordinator: "Hendra Wijaya (WHM-002)",
+          weather: "Cerah berawan (Vis. 10 km, Angin 6 kt)",
+          plannedHa: 145.0,
+          actualHa: 145.0,
+          route: "CGK-RWY-01, RWY-02, TWY-N, VEG-02",
+          lat: "-6.1256",
+          lng: "106.6559",
+          acc: "5",
+          notes: "Terpantau kawanan Kuntul Kerbau di saluran drainase utara; seluruh movement area aman."
+        },
+        {
+          id: "SUB-INS-20261213-P01",
+          airport: "SUB",
+          date: "2026-12-13",
+          shift: "Pagi",
+          startTime: "06:15",
+          endTime: "07:35",
+          inspector: "Rina Kartika (WHM-018)",
+          coordinator: "Agus Santoso (WHM-004)",
+          weather: "Cerah (Vis. 10 km, Angin 7 kt)",
+          plannedHa: 98.0,
+          actualHa: 98.0,
+          route: "SUB-RWY-01, APR-01, PER-02",
+          lat: "-7.3798",
+          lng: "112.7868",
+          acc: "5",
+          notes: "Kondisi rumput runway strip terkelola baik (<30 cm); tidak ditemukan satwa di runway."
+        }
+      ],
+      sightings: [
+        {
+          id: "UPG-SGT-20261213-005",
+          airport: "UPG",
+          date: "2026-12-13",
+          time: "16:48",
+          zone: "Zona Oranye (Apron & Stand)",
+          areaType: "Apron",
+          grid: "UPG-APR-01 (Transisi ke TWY-01, dekat pesawat pushback/taxi)",
+          species: "Hirundo Rustica (Layang-Layang Api)",
+          count: 9,
+          behavior: "Terbang/Melintas",
+          proximity: "Sangat dekat pesawat pushback/taxi (<50 m)",
+          attractant: "Serangga/Sumber Pakan",
+          risk: "Tinggi",
+          responseMin: 2,
+          mitigation: "Akustik (Sound Cannon) & Visual (Strobe Light); notifikasi ATC & AMC pukul 16:49; kawanan menjauh",
+          lat: "-5.0631",
+          lng: "119.5498",
+          acc: "5",
+          evidenceFile: "IMG_UPG_20261213_1648_GEOTAG.jpg"
+        },
+        {
+          id: "UPG-SGT-20261213-006",
+          airport: "UPG",
+          date: "2026-12-13",
+          time: "16:56",
+          zone: "Zona Oranye (Apron & Stand)",
+          areaType: "Apron",
+          grid: "UPG-APR-01 (Aircraft Stand Parkir)",
+          species: "Passer Montanus (Burung Gereja Eurasia)",
+          count: 6,
+          behavior: "Mencari Makan",
+          proximity: "Dekat pesawat parkir di aircraft stand (<30 m)",
+          attractant: "Sampah/Sisa Makanan",
+          risk: "Sedang",
+          responseMin: 2,
+          mitigation: "Pengusiran visual/akustik & teguran langsung ke kru GSE; tiket UPG-ACT-20261213-005",
+          lat: "-5.0642",
+          lng: "119.5505",
+          acc: "6",
+          evidenceFile: "IMG_UPG_20261213_1656_GEOTAG.jpg"
+        },
+        {
+          id: "UPG-SGT-20261213-007",
+          airport: "UPG",
+          date: "2026-12-13",
+          time: "17:08",
+          zone: "Zona Merah (Runway & Taxiway)",
+          areaType: "Runway/Runway Strip",
+          grid: "UPG-RWY-01 (Rumput sisi Barat RWY 03/21)",
+          species: "Elanus Caeruleus (Elang Tikus)",
+          count: 4,
+          behavior: "Mencari Makan",
+          proximity: "Di dalam Runway Strip RWY 03/21 (±75 m dari centerline)",
+          attractant: "Vegetasi/Rumput",
+          risk: "Tinggi",
+          responseMin: 2,
+          mitigation: "Akustik (Sound Cannon) & Visual (Strobe Light); notifikasi ATC & AMC pukul 17:09; status clear",
+          lat: "-5.0598",
+          lng: "119.5532",
+          acc: "5",
+          evidenceFile: "IMG_UPG_20261213_1708_GEOTAG.jpg"
+        },
+        {
+          id: "UPG-STR-20261213-001",
+          airport: "UPG",
+          date: "2026-12-13",
+          time: "17:15",
+          zone: "Zona Merah (Runway & Taxiway)",
+          areaType: "Runway/Runway Strip",
+          grid: "UPG-RWY-01 (Permukaan aspal Sta. 0+850)",
+          species: "Bangkai Burung / Sisa Biologis (Carcass / FOD)",
+          count: 1,
+          behavior: "Bangkai/FOD Biologis",
+          proximity: "Pada permukaan aspal aktif Runway 03/21 (0 m / Movement Area)",
+          attractant: "FOD Biologis di Runway",
+          risk: "Kritis",
+          responseMin: 1,
+          mitigation: "Eskalasi segera ke ATC, AMC & SMS (17:16); evakuasi bangkai & pembersihan FOD clear pukul 17:21 (6 mnt)",
+          lat: "-5.0609",
+          lng: "119.5544",
+          acc: "4",
+          evidenceFile: "IMG_UPG_20261213_1715_CARCASS_GEOTAG.jpg"
+        },
+        {
+          id: "CGK-SGT-20261213-001",
+          airport: "CGK",
+          date: "2026-12-13",
+          time: "07:10",
+          zone: "Zona Kuning (Vegetasi & Perimeter)",
+          areaType: "Vegetasi/Drainase",
+          grid: "CGK-VEG-02 (Saluran Drainase Utara)",
+          species: "Bubulcus Ibis (Kuntul Kerbau)",
+          count: 12,
+          behavior: "Mencari Makan",
+          proximity: "Luar runway strip (±160 m dari centerline)",
+          attractant: "Genangan Air / Ikan Kecil",
+          risk: "Sedang",
+          responseMin: 3,
+          mitigation: "Pengusiran akustik terarah menjauh ke luar perimeter utara",
+          lat: "-6.1180",
+          lng: "106.6512",
+          acc: "6",
+          evidenceFile: "IMG_CGK_20261213_0710_GEOTAG.jpg"
+        },
+        {
+          id: "SUB-SGT-20261213-001",
+          airport: "SUB",
+          date: "2026-12-13",
+          time: "06:50",
+          zone: "Zona Oranye (Apron & Stand)",
+          areaType: "Apron",
+          grid: "SUB-APR-01 (Stand 4–6)",
+          species: "Acridotheres Javanicus (Kerak Kerbau)",
+          count: 5,
+          behavior: "Mencari Makan",
+          proximity: "Dekat area servis GSE (<40 m)",
+          attractant: "Sisa makanan turnaround",
+          risk: "Rendah",
+          responseMin: 2,
+          mitigation: "Pengusiran visual & pembersihan area stand",
+          lat: "-7.3785",
+          lng: "112.7850",
+          acc: "5",
+          evidenceFile: "IMG_SUB_20261213_0650_GEOTAG.jpg"
+        }
+      ],
+      actions: [
+        {
+          id: "UPG-ACT-20261213-003",
+          airport: "UPG",
+          location: "UPG-PER-04 (Pagar Timur RWY 03)",
+          type: "Celah / Kerusakan Pagar Perimeter",
+          desc: "Lubang galian ±45 cm di bawah pagar perimeter (jalur anjing liar); pemasangan kawat harmonika & apron beton",
+          unit: "Unit Teknik Fasilitas & AVSEC",
+          pic: "Andi Makkasau",
+          targetDate: "2026-12-15",
+          status: "Terbuka",
+          effectiveness: "Patroli malam & pagi berikutnya (cek jejak)."
+        },
+        {
+          id: "UPG-ACT-20261213-004",
+          airport: "UPG",
+          location: "UPG-VEG-01 (Sisi Selatan, ±3,0 ha)",
+          type: "Genangan Air / Drainase",
+          desc: "Genangan air ±3,0 ha menghambat akses patroli & potensi atraktan; normalisasi saluran & penyedotan",
+          unit: "Unit Teknik Sipil & Drainase",
+          pic: "Ir. Zainal Abidin",
+          targetDate: "2026-12-14",
+          status: "Terbuka",
+          effectiveness: "Verifikasi kondisi genangan & akses pada shift pagi."
+        },
+        {
+          id: "UPG-ACT-20261213-005",
+          airport: "UPG",
+          location: "UPG-APR-01 (Area Stand Pesawat)",
+          type: "Sampah / Sisa Makanan Apron",
+          desc: "Sisa makanan/remah di dekat stand menarik 6 Burung Gereja; penyapuan & penertiban SOP kebersihan GSE",
+          unit: "Unit Kebersihan & Apron Ops",
+          pic: "Fitriani Rahman",
+          targetDate: "2026-12-13",
+          status: "Dalam Proses",
+          effectiveness: "Cek visual kebersihan stand pukul 20:00 WITA."
+        }
+      ],
+      strikeReports: [
+        {
+          id: "UPG-STR-20261213-001",
+          airport: "UPG",
+          datetime: "2026-12-13 17:15 WITA",
+          category: "Unconfirmed Strike / Bangkai di Runway",
+          reporter: "Rahman Hakim (WHM-021) — Ops Sisi Udara",
+          validator: "Nurul Hidayah (WHM-007) & Unit Safety (SMS)",
+          operator: "Dalam Verifikasi Log ATC/AMC",
+          aircraft: "N/A (Temuan bangkai di aspal runway)",
+          phase: "Tidak Diketahui (Bangkai di Runway)",
+          part: "Tidak ada laporan kerusakan pesawat",
+          effect: "Penutupan sementara runway 6 menit untuk evakuasi bangkai & FOD clear",
+          location: "UPG-RWY-01 (Aspal aktif Sta. 0+850)",
+          species: "Bangkai Burung (Identifikasi Sementara: Camar/Pantai Kecil)",
+          mass: "1 ekor (±150–300 g)",
+          lat: "-5.0609",
+          lng: "119.5544",
+          acc: "4",
+          chronology: "Eskalasi real-time ke ATC, AMC & SMS (1 mnt); evakuasi bangkai ke kantong biologis & penyapuan FOD selesai dalam 6 menit (runway clear)."
+        }
+      ]
+    };
+
+    let appState = loadState();
+    let speciesChartInstance = null;
+    let zonesChartInstance = null;
+    let stampedFilesByPrefix = { ins: "", sgt: "", str: "" };
+    let cameraStream = null;
+    let cameraTargetPrefix = "sgt";
+    let cameraFacingMode = "environment";
+    let isPullingFromSheets = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          sheetsConfig: {
+            ...DEFAULT_STATE.sheetsConfig,
+            ...(parsed.sheetsConfig || {})
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. UI HELPERS (TABS, TOASTS, FILTERS)
+    // -----------------------------------------------------------------------
+    function showToast(title, message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const colors = {
+        success: "bg-emerald-900 border-emerald-500 text-white",
+        warning: "bg-amber-900 border-amber-500 text-white",
+        error: "bg-rose-900 border-rose-500 text-white",
+        info: "bg-navy-900 border-blue-400 text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `rounded-2xl border-l-4 p-3.5 shadow-xl text-xs transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<div class="font-bold">${escapeHTML(title)}</div><div class="mt-0.5 text-slate-200">${escapeHTML(message)}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 4200);
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        if (btn.getAttribute("data-tab") === tabId) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      if (tabId === "dashboard") {
+        renderCharts();
+      } else if (tabId === "laporan") {
+        renderMonthlyReport();
+      }
+    }
+
+    function getFilteredData() {
+      const apt = appState.selectedAirport;
+      const filterFn = (item) => apt === "ALL" || item.airport === apt;
+      return {
+        inspections: appState.inspections.filter(filterFn),
+        sightings: appState.sightings.filter(filterFn),
+        actions: appState.actions.filter(filterFn),
+        strikeReports: appState.strikeReports.filter(filterFn)
+      };
+    }
+
+    function handleAirportChange() {
+      const sel = document.getElementById("airport-filter");
+      appState.selectedAirport = sel.value;
+      saveState();
+
+      // Sinkronkan default airport di form input jika bukan ALL
+      if (appState.selectedAirport !== "ALL") {
+        ["ins-airport", "sgt-airport", "act-airport", "str-airport"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = appState.selectedAirport;
+        });
+      }
+      renderAll();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. SPECIES DROPDOWN (72 WILDLIFE SPECIES + SEARCH)
+    // -----------------------------------------------------------------------
+    function populateSpeciesDropdown(filterText = "") {
+      const select = document.getElementById("sgt-species-select");
+      if (!select) return;
+      const q = filterText.trim().toLowerCase();
+      const currentVal = select.value;
+
+      const filtered = WILDLIFE_SPECIES_LIST.filter((sp) => sp.toLowerCase().includes(q));
+      select.innerHTML = "";
+
+      filtered.forEach((sp) => {
+        const opt = document.createElement("option");
+        opt.value = sp;
+        opt.textContent = sp;
+        select.appendChild(opt);
+      });
+
+      const manualOpt = document.createElement("option");
+      manualOpt.value = "__MANUAL__";
+      manualOpt.textContent = "Lainnya (Ketik Spesies Manual...)";
+      select.appendChild(manualOpt);
+
+      if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+      handleSpeciesSelectChange();
+    }
+
+    function filterSpeciesDropdown() {
+      const q = document.getElementById("sgt-species-search").value;
+      populateSpeciesDropdown(q);
+    }
+
+    function handleSpeciesSelectChange() {
+      const select = document.getElementById("sgt-species-select");
+      const wrap = document.getElementById("sgt-species-manual-wrap");
+      const manualInput = document.getElementById("sgt-species-manual");
+      if (!select || !wrap) return;
+      if (select.value === "__MANUAL__") {
+        wrap.classList.remove("hidden");
+        manualInput.required = true;
+      } else {
+        wrap.classList.add("hidden");
+        manualInput.required = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. GEOTAG GPS REALTIME & PHOTO STAMP
+    // -----------------------------------------------------------------------
+    function captureRealtimeGPS(prefix) {
+      const statusEl = document.getElementById(`${prefix}-gps-status`);
+      const latEl = document.getElementById(`${prefix}-lat`);
+      const lngEl = document.getElementById(`${prefix}-lng`);
+      const accEl = document.getElementById(`${prefix}-acc`);
+
+      if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = "Browser tidak mendukung GPS. Gunakan tombol Titik Referensi Bandara.";
+        useAirportRefGPS(prefix);
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Mengambil koordinat satelit GPS perangkat secara realtime...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const acc = Math.round(pos.coords.accuracy);
+          if (latEl) latEl.value = lat;
+          if (lngEl) lngEl.value = lng;
+          if (accEl) accEl.value = `${acc}`;
+          if (statusEl) {
+            statusEl.innerHTML = `Terkunci GPS Realtime: <b>${lat}, ${lng}</b> (±${acc} m) • <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" class="text-blue-700 underline font-semibold">Buka di Google Maps</a>`;
+          }
+          showToast("GPS Realtime Terkunci", `Koordinat ${lat}, ${lng} (±${acc} m) berhasil direkam.`, "success");
+        },
+        (err) => {
+          if (statusEl) {
+            statusEl.textContent = `Akses GPS perangkat dibatasi (${err.message}). Menggunakan titik referensi bandara.`;
+          }
+          useAirportRefGPS(prefix);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    }
+
+    function useAirportRefGPS(prefix) {
+      const aptEl = document.getElementById(`${prefix}-airport`);
+      const aptCode = (aptEl && aptEl.value) || (appState.selectedAirport !== "ALL" ? appState.selectedAirport : "UPG");
+      const ref = AIRPORT_META[aptCode] || AIRPORT_META.UPG;
+      // Tambahkan sedikit jitter mikro agar simulasi titik grid unik
+      const jitterLat = (ref.lat + (Math.random() - 0.5) * 0.002).toFixed(6);
+      const jitterLng = (ref.lng + (Math.random() - 0.5) * 0.002).toFixed(6);
+
+      const latEl = document.getElementById(`${prefix}-lat`);
+      const lngEl = document.getElementById(`${prefix}-lng`);
+      const accEl = document.getElementById(`${prefix}-acc`);
+      const statusEl = document.getElementById(`${prefix}-gps-status`);
+
+      if (latEl) latEl.value = jitterLat;
+      if (lngEl) lngEl.value = jitterLng;
+      if (accEl) accEl.value = "8";
+      if (statusEl) {
+        statusEl.innerHTML = `Titik Referensi ${aptCode}: <b>${jitterLat}, ${jitterLng}</b> (±8 m) • <a href="https://www.google.com/maps?q=${jitterLat},${jitterLng}" target="_blank" class="text-blue-700 underline font-semibold">Lihat di Google Maps</a>`;
+      }
+    }
+
+    function applyWatermarkToImageSource(imageSource, prefix) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const aptEl = document.getElementById(`${prefix}-airport`);
+        const apt = (aptEl && aptEl.value) || (appState.selectedAirport !== "ALL" ? appState.selectedAirport : "UPG");
+        const lat = (document.getElementById(`${prefix}-lat`)?.value || "").trim() || String(AIRPORT_META[apt].lat);
+        const lng = (document.getElementById(`${prefix}-lng`)?.value || "").trim() || String(AIRPORT_META[apt].lng);
+        const nowStr = new Date().toLocaleString("id-ID");
+
+        // Auto-fill GPS fields if still empty
+        if (document.getElementById(`${prefix}-lat`) && !document.getElementById(`${prefix}-lat`).value) {
+          document.getElementById(`${prefix}-lat`).value = lat;
+        }
+        if (document.getElementById(`${prefix}-lng`) && !document.getElementById(`${prefix}-lng`).value) {
+          document.getElementById(`${prefix}-lng`).value = lng;
+        }
+
+        const barH = Math.max(48, Math.round(canvas.height * 0.13));
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.max(12, Math.round(barH * 0.34))}px Inter, sans-serif`;
+        ctx.fillText(`WHMP ${apt} EVIDEN • ${nowStr}`, 12, canvas.height - barH + Math.round(barH * 0.44));
+        ctx.font = `${Math.max(11, Math.round(barH * 0.30))}px monospace`;
+        ctx.fillStyle = "#93c5fd";
+        ctx.fillText(`GPS: ${lat}, ${lng}`, 12, canvas.height - barH + Math.round(barH * 0.82));
+
+        const stampedUrl = canvas.toDataURL("image/jpeg", 0.84);
+        const tsTag = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+        const fileName = `IMG_${apt}_${prefix.toUpperCase()}_${tsTag}_GEOTAG.jpg`;
+        stampedFilesByPrefix[prefix] = fileName;
+
+        const prevImg = document.getElementById(`${prefix}-photo-preview`);
+        const prevName = document.getElementById(`${prefix}-photo-filename`);
+        const prevWrap = document.getElementById(`${prefix}-photo-preview-wrap`);
+        if (prevImg) prevImg.src = stampedUrl;
+        if (prevName) prevName.textContent = fileName;
+        if (prevWrap) prevWrap.classList.remove("hidden");
+
+        showToast("Eviden Foto Distempel", `Foto ${fileName} berhasil diberi stempel GPS ${lat}, ${lng}.`, "success");
+      };
+      img.src = imageSource;
+    }
+
+    function handlePhotoStamp(event, prefix = "sgt") {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        applyWatermarkToImageSource(e.target.result, prefix);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function openCameraModal(prefix = "sgt") {
+      cameraTargetPrefix = prefix;
+      const modal = document.getElementById("camera-modal");
+      const errBox = document.getElementById("camera-error-box");
+      const overlay = document.getElementById("camera-live-overlay");
+      errBox.classList.add("hidden");
+      modal.classList.remove("hidden");
+
+      const aptEl = document.getElementById(`${prefix}-airport`);
+      const apt = (aptEl && aptEl.value) || "UPG";
+      const lat = document.getElementById(`${prefix}-lat`)?.value || AIRPORT_META[apt].lat;
+      const lng = document.getElementById(`${prefix}-lng`)?.value || AIRPORT_META[apt].lng;
+      overlay.textContent = `Bandara: ${apt} • GPS: ${lat}, ${lng} • ${new Date().toLocaleTimeString("id-ID")}`;
+
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const video = document.getElementById("camera-video");
+      const errBox = document.getElementById("camera-error-box");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errBox.textContent = "Peramban atau iframe ini membatasi akses kamera langsung. Gunakan tombol 'Pilih File / Unggah Galeri' sebagai alternatif.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacingMode },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+      } catch (err) {
+        errBox.textContent = `Kamera tidak dapat diakses (${err.message}). Pastikan izin kamera diaktifkan atau gunakan unggah file.`;
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    async function switchCameraFacing() {
+      cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+      await startCameraStream();
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById("camera-video");
+      const canvas = document.getElementById("camera-canvas");
+      if (!video || !video.videoWidth) {
+        showToast("Kamera Belum Siap", "Tunggu pratinjau kamera muncul atau gunakan unggah file.", "warning");
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      applyWatermarkToImageSource(dataUrl, cameraTargetPrefix);
+      closeCameraModal();
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      document.getElementById("camera-modal").classList.add("hidden");
+    }
+
+    function syncRiskFromSmsIndex() {
+      const idx = document.getElementById("sgt-sms-index").value;
+      const riskSel = document.getElementById("sgt-risk");
+      if (!riskSel) return;
+      if (["5A", "5B", "4A"].includes(idx)) riskSel.value = "Kritis";
+      else if (["5C", "4B", "3A"].includes(idx)) riskSel.value = "Tinggi";
+      else if (["4C", "3B", "3C", "2B"].includes(idx)) riskSel.value = "Sedang";
+      else riskSel.value = "Rendah";
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. FORM SUBMISSION HANDLERS (INSPECTION, SIGHTING, ACTION, STRIKE)
+    // -----------------------------------------------------------------------
+    function handleInspectionSubmit(event) {
+      event.preventDefault();
+      const apt = document.getElementById("ins-airport").value;
+      const dateVal = document.getElementById("ins-date").value;
+      const shiftVal = document.getElementById("ins-shift").value;
+      const startVal = document.getElementById("ins-start").value;
+      const endVal = document.getElementById("ins-end").value;
+      // Baca langsung nilai aktual yang diketik pengguna pada field Nama Petugas Inspektor
+      const inspectorVal = document.getElementById("ins-inspector").value.trim();
+      const coordinatorVal = document.getElementById("ins-coordinator").value.trim();
+      const weatherVal = document.getElementById("ins-weather").value.trim();
+      const plannedHa = parseFloat(document.getElementById("ins-planned-ha").value) || 0;
+      const actualHa = parseFloat(document.getElementById("ins-actual-ha").value) || 0;
+      const routeVal = document.getElementById("ins-route").value.trim();
+      const latVal = document.getElementById("ins-lat").value.trim() || String(AIRPORT_META[apt].lat);
+      const lngVal = document.getElementById("ins-lng").value.trim() || String(AIRPORT_META[apt].lng);
+      const accVal = document.getElementById("ins-acc").value.trim() || "8";
+      const notesVal = document.getElementById("ins-notes").value.trim();
+      const evPhoto = stampedFilesByPrefix.ins ? ` [Eviden: ${stampedFilesByPrefix.ins}]` : "";
+
+      if (!inspectorVal) {
+        showToast("Nama Petugas Kosong", "Silakan isi Nama Petugas Inspektor terlebih dahulu.", "warning");
+        return;
+      }
+
+      const dateCompact = dateVal.replace(/-/g, "");
+      const seq = String(appState.inspections.filter((x) => x.airport === apt).length + 1).padStart(2, "0");
+      const newId = `${apt}-INS-${dateCompact}-S${seq}`;
+
+      const record = {
+        id: newId,
+        airport: apt,
+        date: dateVal,
+        shift: shiftVal,
+        startTime: startVal,
+        endTime: endVal,
+        inspector: inspectorVal,
+        coordinator: coordinatorVal,
+        weather: weatherVal,
+        plannedHa,
+        actualHa,
+        route: routeVal,
+        lat: latVal,
+        lng: lngVal,
+        acc: accVal,
+        notes: (notesVal || "Seluruh petak terverifikasi aman.") + evPhoto
+      };
+
+      appState.inspections.unshift(record);
+      stampedFilesByPrefix.ins = "";
+      saveState();
+      renderAll();
+      syncRecordToGoogleSheets("DB_INSPEKSI", record);
+      showToast("Sesi Inspeksi Tersimpan", `${newId} oleh ${inspectorVal} berhasil dicatat.`, "success");
+    }
+
+    function handleSightingSubmit(event) {
+      event.preventDefault();
+      const apt = document.getElementById("sgt-airport").value;
+      const dateVal = document.getElementById("sgt-date").value;
+      const timeVal = document.getElementById("sgt-time").value;
+      const zoneVal = document.getElementById("sgt-zone").value;
+      const areaType = document.getElementById("sgt-area-type").value;
+      const gridVal = document.getElementById("sgt-grid").value.trim();
+      const selSpecies = document.getElementById("sgt-species-select").value;
+      const speciesVal = selSpecies === "__MANUAL__"
+        ? document.getElementById("sgt-species-manual").value.trim()
+        : selSpecies;
+      const countVal = parseInt(document.getElementById("sgt-count").value, 10) || 1;
+      const behaviorVal = document.getElementById("sgt-behavior").value;
+      const riskVal = document.getElementById("sgt-risk").value;
+      const responseMin = parseInt(document.getElementById("sgt-response").value, 10) || 0;
+      const proximityVal = document.getElementById("sgt-proximity").value.trim();
+      const attractantVal = document.getElementById("sgt-attractant").value.trim();
+      const mitigationVal = document.getElementById("sgt-mitigation").value.trim();
+      const latVal = document.getElementById("sgt-lat").value.trim() || String(AIRPORT_META[apt].lat);
+      const lngVal = document.getElementById("sgt-lng").value.trim() || String(AIRPORT_META[apt].lng);
+      const accVal = document.getElementById("sgt-acc").value.trim() || "6";
+
+      const dateCompact = dateVal.replace(/-/g, "");
+      const seq = String(appState.sightings.filter((x) => x.airport === apt).length + 1).padStart(3, "0");
+      const newId = `${apt}-SGT-${dateCompact}-${seq}`;
+      const evFile = stampedFilesByPrefix.sgt || `IMG_${apt}_${dateCompact}_${timeVal.replace(":", "")}_GEOTAG.jpg`;
+
+      const record = {
+        id: newId,
+        airport: apt,
+        date: dateVal,
+        time: timeVal,
+        zone: zoneVal,
+        areaType,
+        grid: gridVal,
+        species: speciesVal,
+        count: countVal,
+        behavior: behaviorVal,
+        proximity: proximityVal,
+        attractant: attractantVal,
+        risk: riskVal,
+        responseMin,
+        mitigation: mitigationVal,
+        lat: latVal,
+        lng: lngVal,
+        acc: accVal,
+        evidenceFile: evFile
+      };
+
+      appState.sightings.unshift(record);
+      stampedFilesByPrefix.sgt = "";
+      saveState();
+      renderAll();
+      syncRecordToGoogleSheets("DB_SIGHTING", record);
+      showToast("Log Satwa Tersimpan", `${newId} (${speciesVal} • ${countVal} ekor) berhasil dicatat.`, "success");
+    }
+
+    function handleActionSubmit(event) {
+      event.preventDefault();
+      const apt = document.getElementById("act-airport").value;
+      const locationVal = document.getElementById("act-location").value.trim();
+      const typeVal = document.getElementById("act-type").value;
+      const descVal = document.getElementById("act-desc").value.trim();
+      const effectVal = document.getElementById("act-effect").value.trim();
+      const unitVal = document.getElementById("act-unit").value.trim();
+      const picVal = document.getElementById("act-pic").value.trim();
+      const targetDate = document.getElementById("act-target").value;
+      const statusVal = document.getElementById("act-status").value;
+
+      const todayCompact = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const seq = String(appState.actions.filter((x) => x.airport === apt).length + 1).padStart(3, "0");
+      const newId = `${apt}-ACT-${todayCompact}-${seq}`;
+
+      const record = {
+        id: newId,
+        airport: apt,
+        location: locationVal,
+        type: typeVal,
+        desc: descVal,
+        unit: unitVal,
+        pic: picVal,
+        targetDate,
+        status: statusVal,
+        effectiveness: effectVal
+      };
+
+      appState.actions.unshift(record);
+      saveState();
+      renderAll();
+      syncRecordToGoogleSheets("DB_TINDAKAN", record);
+      showToast("Tiket Tindak Lanjut Diterbitkan", `${newId} ditugaskan ke ${unitVal}.`, "success");
+    }
+
+    function cycleActionStatus(actionId) {
+      const order = ["Terbuka", "Dalam Proses", "Selesai / Terverifikasi"];
+      const item = appState.actions.find((a) => a.id === actionId);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[nextIdx];
+      saveState();
+      renderAll();
+      syncRecordToGoogleSheets("DB_TINDAKAN", item);
+      showToast("Status Tiket Diperbarui", `${item.id} sekarang berstatus "${item.status}".`, "info");
+    }
+
+    function handleStrikeSubmit(event) {
+      event.preventDefault();
+      const apt = document.getElementById("str-airport").value;
+      const dtVal = document.getElementById("str-datetime").value.trim();
+      const catVal = document.getElementById("str-category").value;
+      const repVal = document.getElementById("str-reporter").value.trim();
+      const valVal = document.getElementById("str-validator").value.trim();
+      const opVal = document.getElementById("str-operator").value.trim();
+      const acVal = document.getElementById("str-aircraft").value.trim();
+      const phaseVal = document.getElementById("str-phase").value;
+      const partVal = document.getElementById("str-part").value.trim();
+      const effVal = document.getElementById("str-effect").value.trim();
+      const locVal = document.getElementById("str-location").value.trim();
+      const spVal = document.getElementById("str-species").value.trim();
+      const massVal = document.getElementById("str-mass").value.trim();
+      const latVal = document.getElementById("str-lat").value.trim() || String(AIRPORT_META[apt].lat);
+      const lngVal = document.getElementById("str-lng").value.trim() || String(AIRPORT_META[apt].lng);
+      const accVal = document.getElementById("str-acc").value.trim() || "5";
+      const chrVal = document.getElementById("str-chronology").value.trim();
+      const evStr = stampedFilesByPrefix.str ? ` [Eviden: ${stampedFilesByPrefix.str}]` : "";
+
+      const todayCompact = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const seq = String(appState.strikeReports.filter((x) => x.airport === apt).length + 1).padStart(3, "0");
+      const newId = `${apt}-STR-${todayCompact}-${seq}`;
+
+      const record = {
+        id: newId,
+        airport: apt,
+        datetime: dtVal,
+        category: catVal,
+        reporter: repVal,
+        validator: valVal,
+        operator: opVal,
+        aircraft: acVal,
+        phase: phaseVal,
+        part: partVal,
+        effect: effVal,
+        location: locVal,
+        species: spVal,
+        mass: massVal,
+        lat: latVal,
+        lng: lngVal,
+        acc: accVal,
+        chronology: chrVal + evStr
+      };
+
+      appState.strikeReports.unshift(record);
+      stampedFilesByPrefix.str = "";
+      saveState();
+      renderAll();
+      syncRecordToGoogleSheets("DB_STRIKE_KP468", record);
+      showToast("Laporan KP 468/2011 Tersimpan", `${newId} dicatat ke register SMS & Google Sheets.`, "success");
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. RECAPITULATION BUILDERS (3 AUTOMATIC SHEETS + DASHBOARD TABLES)
+    // -----------------------------------------------------------------------
+    function computeRecapDatasets(sightingsList, strikeList) {
+      // 1. REKAP_SPESIES_HEWAN
+      const spMap = {};
+      const riskRank = { Kritis: 4, Tinggi: 3, Sedang: 2, Rendah: 1 };
+      let totalIndivAll = 0;
+
+      sightingsList.forEach((s) => {
+        const key = s.species || "Tidak Teridentifikasi";
+        if (!spMap[key]) {
+          spMap[key] = {
+            species: key,
+            records: 0,
+            totalIndiv: 0,
+            maxRisk: "Rendah",
+            totalResp: 0,
+            airports: new Set()
+          };
+        }
+        spMap[key].records += 1;
+        spMap[key].totalIndiv += Number(s.count) || 0;
+        totalIndivAll += Number(s.count) || 0;
+        spMap[key].totalResp += Number(s.responseMin) || 0;
+        spMap[key].airports.add(s.airport);
+        if ((riskRank[s.risk] || 0) > (riskRank[spMap[key].maxRisk] || 0)) {
+          spMap[key].maxRisk = s.risk;
+        }
+      });
+
+      const rekapSpesies = Object.values(spMap)
+        .sort((a, b) => b.totalIndiv - a.totalIndiv)
+        .map((item, idx) => ({
+          no: idx + 1,
+          species: item.species,
+          records: item.records,
+          totalIndiv: item.totalIndiv,
+          pct: totalIndivAll > 0 ? ((item.totalIndiv / totalIndivAll) * 100).toFixed(1) + "%" : "0.0%",
+          maxRisk: item.maxRisk,
+          avgResp: item.records > 0 ? (item.totalResp / item.records).toFixed(1) + " mnt" : "0 mnt",
+          airports: Array.from(item.airports).join(", ")
+        }));
+
+      // 2. REKAP_ZONASI_RISIKO
+      const zoneDefs = [
+        "Zona Merah (Runway & Taxiway)",
+        "Zona Oranye (Apron & Stand)",
+        "Zona Kuning (Vegetasi & Perimeter)",
+        "Zona Biru (Eksternal 13 km)"
+      ];
+      const rekapZonasi = zoneDefs.map((zName) => {
+        const items = sightingsList.filter((s) => s.zone === zName);
+        let liveCount = 0;
+        let carcassCount = 0;
+        const spCounts = {};
+        items.forEach((it) => {
+          const isCarcass = (it.species || "").toLowerCase().includes("bangkai") || it.behavior === "Bangkai/FOD Biologis";
+          if (isCarcass) carcassCount += Number(it.count) || 0;
+          else liveCount += Number(it.count) || 0;
+          spCounts[it.species] = (spCounts[it.species] || 0) + (Number(it.count) || 0);
+        });
+        const sortedSp = Object.entries(spCounts).sort((a, b) => b[1] - a[1]);
+        const dominant = sortedSp.length > 0 ? sortedSp.map(([k, v]) => `${k} (${v})`).join(", ") : "Nihil / Pemantauan habitat";
+        return {
+          zone: zName,
+          records: items.length,
+          liveCount,
+          carcassCount,
+          totalObj: liveCount + carcassCount,
+          dominant
+        };
+      });
+
+      // 3. REKAP_GEOTAG_TEMUAN
+      const geotagRows = [];
+      sightingsList.forEach((s) => {
+        geotagRows.push({
+          id: s.id,
+          category: "Sighting / Mitigasi",
+          airport: s.airport,
+          datetime: `${s.date} ${s.time}`,
+          location: s.grid,
+          speciesCount: `${s.species} (${s.count} ekor)`,
+          lat: s.lat || "-",
+          lng: s.lng || "-",
+          acc: s.acc ? `±${s.acc} m` : "-",
+          mapsUrl: s.lat && s.lng ? `https://www.google.com/maps?q=${s.lat},${s.lng}` : ""
+        });
+      });
+      strikeList.forEach((st) => {
+        geotagRows.push({
+          id: st.id,
+          category: "Strike / KP 468",
+          airport: st.airport,
+          datetime: st.datetime,
+          location: st.location,
+          speciesCount: `${st.species} (${st.mass})`,
+          lat: st.lat || "-",
+          lng: st.lng || "-",
+          acc: st.acc ? `±${st.acc} m` : "-",
+          mapsUrl: st.lat && st.lng ? `https://www.google.com/maps?q=${st.lat},${st.lng}` : ""
+        });
+      });
+
+      return { rekapSpesies, rekapZonasi, geotagRows };
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. RENDER FUNCTIONS FOR ALL TABS
+    // -----------------------------------------------------------------------
+    function renderAll() {
+      const apt = appState.selectedAirport;
+      const meta = AIRPORT_META[apt] || AIRPORT_META.UPG;
+      document.getElementById("context-banner-title").textContent = meta.name;
+      document.getElementById("context-banner-meta").textContent =
+        `Kode ICAO: ${meta.icao} • Periode: Desember 2026 • Acuan: PR 21/2023 Subbab 9.4 & SKEP/42/III/2010`;
+
+      const { inspections, sightings, actions, strikeReports } = getFilteredData();
+
+      renderKPIs(inspections, sightings, actions);
+      renderCharts(sightings);
+      renderZoneMap(sightings);
+      renderRiskMatrix();
+      renderTopThreats(sightings);
+      renderRecapTables(sightings, strikeReports);
+      renderChecklist();
+      renderInspectionsTable(inspections, sightings);
+      renderSightingsTable();
+      renderActionsTable(actions);
+      renderStrikeReports(strikeReports);
+      renderMonthlyReport();
+      updateSheetsSyncUI();
+    }
+
+    function renderKPIs(inspections, sightings, actions) {
+      const totalPlanned = inspections.reduce((sum, x) => sum + (Number(x.plannedHa) || 0), 0);
+      const totalActual = inspections.reduce((sum, x) => sum + (Number(x.actualHa) || 0), 0);
+      const covPct = totalPlanned > 0 ? ((totalActual / totalPlanned) * 100).toFixed(2) : "100.00";
+
+      const totalIndiv = sightings.reduce((sum, x) => sum + (Number(x.count) || 0), 0);
+      const highCrit = sightings.filter((x) => x.risk === "Tinggi" || x.risk === "Kritis").length;
+      const avgResp = sightings.length > 0
+        ? (sightings.reduce((sum, x) => sum + (Number(x.responseMin) || 0), 0) / sightings.length).toFixed(2)
+        : "0.00";
+      const openTickets = actions.filter((x) => x.status !== "Selesai / Terverifikasi").length;
+
+      const cards = [
+        { label: "Sesi Inspeksi", val: `${inspections.length} Sesi`, sub: "Rutin & pemicu shift", accent: "border-l-4 border-l-navy-800" },
+        { label: "Cakupan Luas Unik", val: `${covPct}%`, sub: `${totalActual.toFixed(1)} / ${totalPlanned.toFixed(1)} ha`, accent: "border-l-4 border-l-blue-600" },
+        { label: "Populasi Teramati", val: `${totalIndiv} Objek`, sub: `${sightings.length} catatan sighting/FOD`, accent: "border-l-4 border-l-indigo-600" },
+        { label: "Risiko Tinggi & Kritis", val: `${highCrit} Temuan`, sub: "Eskalasi real-time ATC/SMS", accent: "border-l-4 border-l-rose-600" },
+        { label: "Rata-Rata Respons", val: `${avgResp} mnt`, sub: "Target SLA ≤ 5,00 menit", accent: "border-l-4 border-l-emerald-600" },
+        { label: "Tiket Aktif Lintas Unit", val: `${openTickets} Tiket`, sub: `Total ${actions.length} tiket tercatat`, accent: "border-l-4 border-l-amber-500" }
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = cards
+        .map(
+          (c) => `
+          <div class="bg-white rounded-2xl border border-slate-200 ${c.accent} p-4 shadow-2xs">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${c.label}</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">${c.val}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${c.sub}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderCharts(sightings) {
+      if (typeof Chart === "undefined") return;
+      const { rekapSpesies, rekapZonasi } = computeRecapDatasets(sightings, []);
+
+      // Custom plugin untuk menampilkan label jumlah proporsional pada setiap chart
+      const proportionalBarLabelsPlugin = {
+        id: "proportionalBarLabels",
+        afterDatasetsDraw(chart) {
+          const { ctx, data, chartArea } = chart;
+          if (!chartArea) return;
+          const isHorizontal = chart.options.indexAxis === "y";
+          const fontSize = Math.max(10, Math.min(13, Math.round(chart.width / 44)));
+
+          ctx.save();
+          ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+
+          if (isHorizontal) {
+            const meta = chart.getDatasetMeta(0);
+            meta.data.forEach((bar, index) => {
+              const val = data.datasets[0].data[index];
+              if (val === undefined || val === null) return;
+              const label = `${val} ekor`;
+              const textWidth = ctx.measureText(label).width;
+              const nearRightEdge = bar.x + textWidth + 12 > chartArea.right;
+              ctx.fillStyle = nearRightEdge ? "#ffffff" : "#0f172a";
+              ctx.textAlign = nearRightEdge ? "right" : "left";
+              ctx.textBaseline = "middle";
+              ctx.fillText(label, nearRightEdge ? bar.x - 8 : bar.x + 6, bar.y);
+            });
+          } else {
+            // Stacked vertical bars: gambar angka di dalam segmen + total di atas batang
+            const totals = [];
+            data.datasets.forEach((ds, dsIdx) => {
+              const meta = chart.getDatasetMeta(dsIdx);
+              meta.data.forEach((bar, idx) => {
+                const val = Number(ds.data[idx]) || 0;
+                totals[idx] = (totals[idx] || 0) + val;
+                if (val > 0) {
+                  const segHeight = Math.abs(bar.base - bar.y);
+                  if (segHeight >= fontSize + 6) {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(String(val), bar.x, (bar.y + bar.base) / 2);
+                  }
+                }
+              });
+            });
+
+            // Total di puncak batang
+            const topMeta = chart.getDatasetMeta(data.datasets.length - 1);
+            topMeta.data.forEach((bar, idx) => {
+              const tot = totals[idx] || 0;
+              // Cari posisi y tertinggi dari semua dataset pada indeks ini
+              let minY = chartArea.bottom;
+              data.datasets.forEach((_, dIdx) => {
+                const b = chart.getDatasetMeta(dIdx).data[idx];
+                if (b && b.y < minY) minY = b.y;
+              });
+              ctx.fillStyle = "#1B365D";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillText(`${tot}`, bar.x, Math.max(chartArea.top + fontSize, minY - 4));
+            });
+          }
+          ctx.restore();
+        }
+      };
+
+      const ctxSp = document.getElementById("chart-species");
+      if (ctxSp) {
+        if (speciesChartInstance) speciesChartInstance.destroy();
+        const maxSpVal = Math.max(5, ...rekapSpesies.map((r) => r.totalIndiv));
+        speciesChartInstance = new Chart(ctxSp, {
+          type: "bar",
+          data: {
+            labels: rekapSpesies.map((r) => r.species.split("(")[0].trim()),
+            datasets: [
+              {
+                label: "Jumlah Individu / Objek",
+                data: rekapSpesies.map((r) => r.totalIndiv),
+                backgroundColor: ["#1B365D", "#2563EB", "#D97706", "#DC2626", "#059669", "#64748B"],
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { right: 24 } },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                beginAtZero: true,
+                suggestedMax: Math.ceil(maxSpVal * 1.18),
+                ticks: { precision: 0 }
+              }
+            }
+          },
+          plugins: [proportionalBarLabelsPlugin]
+        });
+      }
+
+      const ctxZn = document.getElementById("chart-zones");
+      if (ctxZn) {
+        if (zonesChartInstance) zonesChartInstance.destroy();
+        const maxZnVal = Math.max(4, ...rekapZonasi.map((z) => z.totalObj));
+        zonesChartInstance = new Chart(ctxZn, {
+          type: "bar",
+          data: {
+            labels: ["Zona Merah\n(RWY/TWY)", "Zona Oranye\n(Apron)", "Zona Kuning\n(Vegetasi/Pagar)", "Zona Biru\n(Eksternal 13km)"],
+            datasets: [
+              {
+                label: "Individu Hidup",
+                data: rekapZonasi.map((z) => z.liveCount),
+                backgroundColor: "#2563EB",
+                borderRadius: 6
+              },
+              {
+                label: "Bangkai / FOD",
+                data: rekapZonasi.map((z) => z.carcassCount),
+                backgroundColor: "#DC2626",
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 18 } },
+            scales: {
+              x: { stacked: true },
+              y: {
+                stacked: true,
+                beginAtZero: true,
+                suggestedMax: Math.ceil(maxZnVal * 1.2),
+                ticks: { precision: 0 }
+              }
+            }
+          },
+          plugins: [proportionalBarLabelsPlugin]
+        });
+      }
+    }
+
+    function renderZoneMap(sightings) {
+      const { rekapZonasi } = computeRecapDatasets(sightings, []);
+      const styles = [
+        { border: "border-rose-300 bg-rose-50/70", badge: "bg-rose-700 text-white", tag: "TOLERANSI NOL" },
+        { border: "border-amber-300 bg-amber-50/70", badge: "bg-amber-600 text-white", tag: "MANUVER & STAND" },
+        { border: "border-yellow-300 bg-yellow-50/70", badge: "bg-yellow-600 text-white", tag: "MANAJEMEN HABITAT" },
+        { border: "border-blue-300 bg-blue-50/70", badge: "bg-blue-700 text-white", tag: "RADIUS 13 KM" }
+      ];
+
+      document.getElementById("zone-cards-grid").innerHTML = rekapZonasi
+        .map((z, idx) => {
+          const st = styles[idx];
+          const isSelected = appState.selectedZone === z.zone;
+          return `
+            <div onclick="selectZoneFilter('${z.zone}')"
+                 class="zone-card cursor-pointer rounded-2xl border-2 ${st.border} ${isSelected ? "ring-2 ring-navy-800" : ""} p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${st.badge}">${st.tag}</span>
+                <span class="text-xs font-extrabold text-slate-900">${z.totalObj} Objek</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900">${z.zone}</div>
+              <div class="text-[11px] text-slate-600 line-clamp-2">${z.dominant}</div>
+            </div>`;
+        })
+        .join("");
+
+      const activeZ = appState.selectedZone;
+      const filteredZ = activeZ === "ALL" ? sightings : sightings.filter((s) => s.zone === activeZ);
+      document.getElementById("zone-detail-box").innerHTML = `
+        <div class="font-bold text-navy-800 mb-1">Filter Aktif: ${escapeHTML(activeZ === "ALL" ? "Seluruh Zona Operasional" : activeZ)} (${filteredZ.length} catatan temuan)</div>
+        <div>${
+          filteredZ.length > 0
+            ? filteredZ.map((s) => `• <b>${escapeHTML(s.species)}</b> (${s.count} ekor) di ${escapeHTML(s.grid)} — Risiko <b>${s.risk}</b>`).join("<br/>")
+            : "Tidak ada temuan satwa langsung pada zona ini; pemantauan difokuskan pada pengendalian habitat dan atraktan."
+        }</div>`;
+    }
+
+    function selectZoneFilter(zoneName) {
+      appState.selectedZone = zoneName;
+      const { sightings } = getFilteredData();
+      renderZoneMap(sightings);
+    }
+
+    function renderRiskMatrix() {
+      const rows = [
+        { label: "5: Frequent", cells: [
+          { code: "5E", bg: "bg-yellow-300 text-slate-900", note: "" },
+          { code: "5D", bg: "bg-amber-400 text-slate-900", note: "" },
+          { code: "5C", bg: "bg-red-500 text-white", note: "" },
+          { code: "5B", bg: "bg-rose-800 text-white", note: "Bangkai RWY (UPG-STR-001)" },
+          { code: "5A", bg: "bg-rose-950 text-white", note: "" }
+        ]},
+        { label: "4: Occasional", cells: [
+          { code: "4E", bg: "bg-emerald-300 text-slate-900", note: "" },
+          { code: "4D", bg: "bg-yellow-300 text-slate-900", note: "" },
+          { code: "4C", bg: "bg-amber-400 text-slate-900", note: "Burung Gereja Apron" },
+          { code: "4B", bg: "bg-red-500 text-white", note: "Elang Tikus & Walet Sapi" },
+          { code: "4A", bg: "bg-rose-800 text-white", note: "" }
+        ]},
+        { label: "3: Remote", cells: [
+          { code: "3E", bg: "bg-emerald-300 text-slate-900", note: "" },
+          { code: "3D", bg: "bg-emerald-300 text-slate-900", note: "" },
+          { code: "3C", bg: "bg-yellow-300 text-slate-900", note: "Anjing Liar Pagar PER-04" },
+          { code: "3B", bg: "bg-amber-400 text-slate-900", note: "" },
+          { code: "3A", bg: "bg-red-500 text-white", note: "" }
+        ]},
+        { label: "2: Improbable", cells: [
+          { code: "2E", bg: "bg-emerald-100 text-slate-800", note: "" },
+          { code: "2D", bg: "bg-emerald-200 text-slate-800", note: "" },
+          { code: "2C", bg: "bg-emerald-300 text-slate-900", note: "" },
+          { code: "2B", bg: "bg-yellow-300 text-slate-900", note: "" },
+          { code: "2A", bg: "bg-amber-400 text-slate-900", note: "" }
+        ]}
+      ];
+
+      let html = `<table class="w-full text-center border-collapse text-[10px]">
+        <thead>
+          <tr class="text-slate-600 font-bold">
+            <th class="p-1 text-left">Likelihood \\ Severity</th>
+            <th class="p-1">E: Negligible</th>
+            <th class="p-1">D: Minor</th>
+            <th class="p-1">C: Major</th>
+            <th class="p-1">B: Hazardous</th>
+            <th class="p-1">A: Catastrophic</th>
+          </tr>
+        </thead><tbody>`;
+
+      rows.forEach((r) => {
+        html += `<tr><td class="p-1 text-left font-bold text-slate-700 whitespace-nowrap">${r.label}</td>`;
+        r.cells.forEach((c) => {
+          html += `<td class="p-1 border border-white ${c.bg} rounded-md align-top h-12 w-1/5">
+            <div class="font-extrabold text-left opacity-80">${c.code}</div>
+            ${c.note ? `<div class="font-bold leading-tight mt-0.5">${c.note}</div>` : ""}
+          </td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("sms-matrix-container").innerHTML = html;
+    }
+
+    function renderTopThreats(sightings) {
+      const rankWeight = { Kritis: 4, Tinggi: 3, Sedang: 2, Rendah: 1 };
+      const sorted = [...sightings].sort(
+        (a, b) => (rankWeight[b.risk] || 0) - (rankWeight[a.risk] || 0) || (b.count || 0) - (a.count || 0)
+      );
+
+      const badgeMap = {
+        Kritis: "bg-rose-800 text-white",
+        Tinggi: "bg-red-500 text-white",
+        Sedang: "bg-amber-400 text-slate-900",
+        Rendah: "bg-emerald-200 text-slate-900"
+      };
+      const regRiskLabel = {
+        Kritis: "Kritis (Unacceptable • 5A/5B/4A)",
+        Tinggi: "Tinggi (High • 5C/4B/3A)",
+        Sedang: "Sedang (Moderate • 4C/3B–3C)",
+        Rendah: "Rendah (Acceptable • 3D/2C–1E)"
+      };
+
+      document.getElementById("top-threats-body").innerHTML = sorted
+        .slice(0, 6)
+        .map(
+          (s, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-extrabold text-navy-800">#${idx + 1}</td>
+            <td class="p-2.5 font-bold text-slate-900">${escapeHTML(s.species)}</td>
+            <td class="p-2.5"><span class="font-bold text-blue-700">${s.airport}</span> • ${escapeHTML(s.grid)}</td>
+            <td class="p-2.5 text-center font-bold">${s.count}</td>
+            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeMap[s.risk] || ""}">${regRiskLabel[s.risk] || s.risk}</span></td>
+            <td class="p-2.5 text-slate-600">${escapeHTML(s.proximity)} — ${escapeHTML(s.mitigation)}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderRecapTables(sightings, strikeReports) {
+      const { rekapSpesies, rekapZonasi, geotagRows } = computeRecapDatasets(sightings, strikeReports);
+
+      document.getElementById("badge-rekap-spesies").textContent = `${rekapSpesies.length} Spesies`;
+      document.getElementById("rekap-spesies-body").innerHTML = rekapSpesies
+        .map(
+          (r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${r.no}</td>
+            <td class="p-2.5 font-bold text-slate-900">${escapeHTML(r.species)}</td>
+            <td class="p-2.5 text-center">${r.records}</td>
+            <td class="p-2.5 text-center font-extrabold text-navy-800">${r.totalIndiv}</td>
+            <td class="p-2.5 text-center">${r.pct}</td>
+            <td class="p-2.5 text-center font-bold">${r.maxRisk}</td>
+            <td class="p-2.5 text-center">${r.avgResp}</td>
+            <td class="p-2.5 font-semibold text-blue-700">${escapeHTML(r.airports)}</td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("rekap-zonasi-body").innerHTML = rekapZonasi
+        .map(
+          (z) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold text-slate-900">${escapeHTML(z.zone)}</td>
+            <td class="p-2.5 text-center">${z.records}</td>
+            <td class="p-2.5 text-center font-bold text-blue-700">${z.liveCount}</td>
+            <td class="p-2.5 text-center font-bold text-rose-700">${z.carcassCount}</td>
+            <td class="p-2.5 text-center font-extrabold text-navy-800">${z.totalObj}</td>
+            <td class="p-2.5 text-slate-600">${escapeHTML(z.dominant)}</td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("badge-rekap-geotag").textContent = `${geotagRows.length} Titik GPS`;
+      document.getElementById("rekap-geotag-body").innerHTML = geotagRows
+        .map(
+          (g) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-mono font-bold text-navy-800">${escapeHTML(g.id)}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHTML(g.category)}</span></td>
+            <td class="p-2.5"><b>${g.airport}</b> • ${escapeHTML(g.datetime)}</td>
+            <td class="p-2.5">${escapeHTML(g.location)}</td>
+            <td class="p-2.5 font-semibold">${escapeHTML(g.speciesCount)}</td>
+            <td class="p-2.5 font-mono text-[11px]">${escapeHTML(g.lat)}, ${escapeHTML(g.lng)} (${escapeHTML(g.acc)})</td>
+            <td class="p-2.5 text-center">${
+              g.mapsUrl
+                ? `<a href="${g.mapsUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-bold">Maps &nearr;</a>`
+                : "-"
+            }</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklist-container");
+      if (!container) return;
+      let checkedCount = 0;
+      container.innerHTML = SOP_CHECKLIST_ITEMS.map((item) => {
+        const isChecked = !!appState.checklistState[item.id];
+        if (isChecked) checkedCount += 1;
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${isChecked ? "bg-emerald-50/60 border-emerald-200" : "bg-slate-50 border-slate-200"} cursor-pointer">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 rounded text-emerald-600" />
+            <div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-navy-800 text-white mr-1">${item.phase}</span>
+              <span class="${isChecked ? "text-slate-900 font-medium" : "text-slate-600"}">${escapeHTML(item.text)}</span>
+            </div>
+          </label>`;
+      }).join("");
+
+      const pct = Math.round((checkedCount / SOP_CHECKLIST_ITEMS.length) * 100);
+      document.getElementById("checklist-progress-text").textContent = `${pct}% (${checkedCount}/${SOP_CHECKLIST_ITEMS.length})`;
+      document.getElementById("checklist-progress-bar").style.width = `${pct}%`;
+    }
+
+    function toggleChecklistItem(id) {
+      appState.checklistState[id] = !appState.checklistState[id];
+      saveState();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      SOP_CHECKLIST_ITEMS.forEach((it) => {
+        appState.checklistState[it.id] = false;
+      });
+      saveState();
+      renderChecklist();
+    }
+
+    function renderInspectionsTable(inspections, sightings) {
+      document.getElementById("badge-ins-count").textContent = `${inspections.length} Sesi`;
+      document.getElementById("inspections-table-body").innerHTML = inspections
+        .map((ins) => {
+          const pct = ins.plannedHa > 0 ? ((ins.actualHa / ins.plannedHa) * 100).toFixed(1) : "100.0";
+          const relatedSgt = sightings.filter((s) => s.airport === ins.airport && s.date === ins.date);
+          const indivSum = relatedSgt.reduce((acc, s) => acc + (Number(s.count) || 0), 0);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono font-bold text-navy-800">${escapeHTML(ins.id)}</td>
+              <td class="p-2.5">
+                <div class="font-bold text-slate-900">${ins.airport} • ${escapeHTML(ins.date)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHTML(ins.weather)}</div>
+              </td>
+              <td class="p-2.5">
+                <div class="font-bold">${escapeHTML(ins.shift)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHTML(ins.startTime)} – ${escapeHTML(ins.endTime)}</div>
+              </td>
+              <td class="p-2.5">
+                <div class="font-bold text-slate-900">${escapeHTML(ins.inspector)}</div>
+                <div class="text-[11px] text-slate-500">Val: ${escapeHTML(ins.coordinator)}</div>
+              </td>
+              <td class="p-2.5 text-center">
+                <div class="font-bold">${ins.actualHa} / ${ins.plannedHa} ha</div>
+                <div class="text-[11px] font-bold text-blue-700">(${pct}%)</div>
+              </td>
+              <td class="p-2.5 text-center">
+                <div class="font-bold">${relatedSgt.length} catatan</div>
+                <div class="text-[11px] text-slate-500">${indivSum} individu</div>
+              </td>
+              <td class="p-2.5">
+                <div class="text-slate-700">${escapeHTML(ins.route)}. ${escapeHTML(ins.notes)}</div>
+                ${
+                  ins.lat && ins.lng
+                    ? `<a href="https://www.google.com/maps?q=${ins.lat},${ins.lng}" target="_blank" class="inline-block mt-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono text-[10px] font-bold">GPS: ${ins.lat}, ${ins.lng} &nearr;</a>`
+                    : ""
+                }
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderSightingsTable() {
+      const { sightings } = getFilteredData();
+      const riskFilter = document.getElementById("filter-sighting-risk")?.value || "ALL";
+      const list = riskFilter === "ALL" ? sightings : sightings.filter((s) => s.risk === riskFilter);
+
+      const badgeMap = {
+        Kritis: "bg-rose-800 text-white",
+        Tinggi: "bg-red-500 text-white",
+        Sedang: "bg-amber-400 text-slate-900",
+        Rendah: "bg-emerald-200 text-slate-900"
+      };
+
+      document.getElementById("sightings-table-body").innerHTML = list
+        .map(
+          (s) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-mono font-bold text-navy-800">${escapeHTML(s.id)}</td>
+            <td class="p-2.5">
+              <div class="font-bold">${s.airport} • ${escapeHTML(s.date)}</div>
+              <div class="text-[11px] text-slate-500">Pukul ${escapeHTML(s.time)}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-semibold text-slate-800">${escapeHTML(s.zone)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHTML(s.grid)}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-bold text-slate-900">${escapeHTML(s.species)}</div>
+              <div class="text-[11px] text-blue-700 font-bold">${s.count} ekor • ${escapeHTML(s.behavior)}</div>
+            </td>
+            <td class="p-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeMap[s.risk] || ""}">${s.risk}</span>
+            </td>
+            <td class="p-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-lg font-bold ${s.responseMin <= 5 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${s.responseMin} mnt</span>
+            </td>
+            <td class="p-2.5">
+              <div class="text-slate-700">${escapeHTML(s.mitigation)}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1">
+                ${
+                  s.lat && s.lng
+                    ? `<a href="https://www.google.com/maps?q=${s.lat},${s.lng}" target="_blank" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono text-[10px] font-bold">GPS: ${s.lat}, ${s.lng} &nearr;</a>`
+                    : ""
+                }
+                <span class="text-[10px] font-mono text-slate-500">${escapeHTML(s.evidenceFile || "")}</span>
+              </div>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderActionsTable(actions) {
+      document.getElementById("badge-act-count").textContent = `${actions.length} Tiket`;
+      const statusBadge = {
+        "Terbuka": "bg-rose-100 text-rose-800 border-rose-200",
+        "Dalam Proses": "bg-amber-100 text-amber-800 border-amber-200",
+        "Selesai / Terverifikasi": "bg-emerald-100 text-emerald-800 border-emerald-200"
+      };
+
+      document.getElementById("actions-table-body").innerHTML = actions
+        .map(
+          (a) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-mono font-bold text-navy-800">${escapeHTML(a.id)}</td>
+            <td class="p-2.5">
+              <div class="font-bold text-blue-700">${a.airport}</div>
+              <div class="text-slate-800 font-semibold">${escapeHTML(a.location)}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-bold text-slate-900">${escapeHTML(a.type)}</div>
+              <div class="text-slate-600">${escapeHTML(a.desc)}</div>
+            </td>
+            <td class="p-2.5">
+              <div class="font-bold">${escapeHTML(a.unit)}</div>
+              <div class="text-[11px] text-slate-500">PIC: ${escapeHTML(a.pic)}</div>
+            </td>
+            <td class="p-2.5 text-center font-mono font-bold">${escapeHTML(a.targetDate)}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${statusBadge[a.status] || ""}">${escapeHTML(a.status)}</span>
+            </td>
+            <td class="p-2.5">
+              <div class="text-[11px] text-slate-600 mb-1.5">${escapeHTML(a.effectiveness)}</div>
+              <button type="button" onclick="cycleActionStatus('${a.id}')" class="px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-[11px] font-semibold">
+                Ubah Status
+              </button>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderStrikeReports(reports) {
+      document.getElementById("badge-str-count").textContent = `${reports.length} Laporan`;
+      document.getElementById("strike-reports-list").innerHTML = reports
+        .map(
+          (st) => `
+          <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/60 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-rose-700 text-white font-mono font-bold">${escapeHTML(st.id)}</span>
+                <span class="font-bold text-slate-900">${st.airport} • ${escapeHTML(st.datetime)}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-bold">${escapeHTML(st.category)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-700">
+              <div><b>Lokasi:</b> ${escapeHTML(st.location)}</div>
+              <div><b>Spesies & Massa:</b> ${escapeHTML(st.species)} (${escapeHTML(st.mass)})</div>
+              <div><b>Geotag:</b> <a href="https://www.google.com/maps?q=${st.lat},${st.lng}" target="_blank" class="text-blue-600 underline font-mono">${st.lat}, ${st.lng}</a></div>
+            </div>
+            <div class="text-slate-700"><b>Kronologi & Evakuasi:</b> ${escapeHTML(st.chronology)}</div>
+            <div class="text-[11px] text-slate-500">Pelapor: ${escapeHTML(st.reporter)} | Validator: ${escapeHTML(st.validator)}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderMonthlyReport() {
+      const container = document.getElementById("monthly-report-container");
+      if (!container) return;
+
+      const apt = appState.selectedAirport;
+      const meta = AIRPORT_META[apt] || AIRPORT_META.UPG;
+      const { inspections, sightings, actions, strikeReports } = getFilteredData();
+      const { rekapSpesies, rekapZonasi } = computeRecapDatasets(sightings, strikeReports);
+
+      const totalIndiv = sightings.reduce((s, x) => s + (Number(x.count) || 0), 0);
+      const highCrit = sightings.filter((x) => x.risk === "Tinggi" || x.risk === "Kritis").length;
+      const avgResp = sightings.length > 0
+        ? (sightings.reduce((s, x) => s + (Number(x.responseMin) || 0), 0) / sightings.length).toFixed(2)
+        : "0.00";
+
+      container.innerHTML = `
+        <div class="bg-navy-900 text-white rounded-2xl p-6 text-center space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-widest text-blue-300">Dokumen Pelaporan Manajemen Keselamatan</div>
+          <h2 class="text-lg sm:text-xl font-extrabold">LAPORAN BULANAN WILDLIFE HAZARD MANAGEMENT PROGRAMME (WHMP)</h2>
+          <div class="text-xs sm:text-sm text-blue-100 font-semibold">${escapeHTML(meta.name)} • Periode: Desember 2026</div>
+          <div class="text-[11px] text-slate-300">Acuan: UU No. 1/2009, PM 95/2021, PR 21/2023, SKEP/42/III/2010, KP 468/2011, PM 62/2017 & ICAO Doc 9137</div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-navy-800 border-b-2 border-navy-800 pb-1">1. Ringkasan Eksekutif & Kepatuhan Regulasi</h3>
+          <p class="text-slate-700 leading-relaxed">
+            Laporan bulanan ini menyajikan rekapitulasi operasional WHMP pada <b>${escapeHTML(meta.name)}</b> meliputi <b>${inspections.length}</b> sesi inspeksi sisi udara,
+            <b>${sightings.length}</b> catatan temuan satwa/bangkai dengan total populasi <b>${totalIndiv}</b> individu/objek, <b>${highCrit}</b> temuan risiko Tinggi/Kritis dengan
+            rata-rata waktu respons awal <b>${avgResp} menit</b>, serta pemantauan <b>${actions.length}</b> tiket tindak lanjut habitat lintas unit.
+          </p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-navy-800 border-b-2 border-navy-800 pb-1">2. Rekapitulasi Populasi Satwa per Zonasi Operasional</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border border-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slatehdr text-white">
+                  <th class="p-2 border border-slate-300">Zona Operasional</th>
+                  <th class="p-2 border border-slate-300 text-center">Temuan</th>
+                  <th class="p-2 border border-slate-300 text-center">Hidup</th>
+                  <th class="p-2 border border-slate-300 text-center">Bangkai</th>
+                  <th class="p-2 border border-slate-300">Spesies Dominan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rekapZonasi
+                  .map(
+                    (z) => `
+                  <tr>
+                    <td class="p-2 border border-slate-300 font-bold">${escapeHTML(z.zone)}</td>
+                    <td class="p-2 border border-slate-300 text-center">${z.records}</td>
+                    <td class="p-2 border border-slate-300 text-center font-bold">${z.liveCount}</td>
+                    <td class="p-2 border border-slate-300 text-center font-bold">${z.carcassCount}</td>
+                    <td class="p-2 border border-slate-300">${escapeHTML(z.dominant)}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-navy-800 border-b-2 border-navy-800 pb-1">3. Komposisi Spesies Teramati (${rekapSpesies.length} Spesies)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border border-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slatehdr text-white">
+                  <th class="p-2 border border-slate-300">No</th>
+                  <th class="p-2 border border-slate-300">Spesies Satwa</th>
+                  <th class="p-2 border border-slate-300 text-center">Total Individu</th>
+                  <th class="p-2 border border-slate-300 text-center">Proporsi</th>
+                  <th class="p-2 border border-slate-300 text-center">Risiko Tertinggi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rekapSpesies
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td class="p-2 border border-slate-300">${r.no}</td>
+                    <td class="p-2 border border-slate-300 font-bold">${escapeHTML(r.species)}</td>
+                    <td class="p-2 border border-slate-300 text-center font-bold">${r.totalIndiv}</td>
+                    <td class="p-2 border border-slate-300 text-center">${r.pct}</td>
+                    <td class="p-2 border border-slate-300 text-center font-bold">${r.maxRisk}</td>
+                  </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h3 class="text-sm font-bold text-navy-800 border-b-2 border-navy-800 pb-1">4. Lembar Pengesahan Laporan Bulanan</h3>
+          <table class="w-full text-center border border-slate-300 border-collapse">
+            <thead>
+              <tr class="bg-slate-100 font-bold">
+                <th class="p-2 border border-slate-300">Disusun Oleh (Koordinator WHM)</th>
+                <th class="p-2 border border-slate-300">Diperiksa Oleh (Manajer Safety / SMS)</th>
+                <th class="p-2 border border-slate-300">Disetujui Oleh (Kepala Bandara / GM)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-4 border border-slate-300 h-20 align-bottom font-bold">Nurul Hidayah (WHM-007)</td>
+                <td class="p-4 border border-slate-300 h-20 align-bottom font-bold">Manajer Safety (SMS)</td>
+                <td class="p-4 border border-slate-300 h-20 align-bottom font-bold">General Manager Bandar Udara</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. GOOGLE SPREADSHEET INTEGRATION (7 TABS + APPS SCRIPT GENERATOR)
+    // -----------------------------------------------------------------------
+    function generateAppsScriptCode() {
+      return `// =========================================================================
+// GOOGLE APPS SCRIPT TWO-WAY SYNC — WHMP COMMAND CENTER (7 TAB OTOMATIS)
+// Terkunci ke Spreadsheet ID: ${DEFAULT_SPREADSHEET_ID}
+// =========================================================================
+const SPREADSHEET_ID = "${DEFAULT_SPREADSHEET_ID}";
+
+const SHEET_HEADERS = {
+  DB_INSPEKSI: [
+    "Inspection_ID", "Airport_Code", "Inspection_Date", "Shift", "Start_Time", "End_Time",
+    "Inspector_Name", "Coordinator", "Weather_Visibility", "Planned_Area_Ha", "Actual_Area_Ha",
+    "Route_Grid", "Latitude", "Longitude", "GPS_Accuracy_m", "Limitations_Notes", "Synced_At"
+  ],
+  DB_SIGHTING: [
+    "Sighting_ID", "Airport_Code", "Observation_Date", "Observation_Time", "Risk_Zone",
+    "Area_Type", "Specific_Location_Grid", "Species_Name", "Individual_Count", "Behavior",
+    "Proximity_to_Aircraft", "Attractant_Condition", "Initial_Risk_Level", "Response_Time_Min",
+    "Mitigation_Action", "Latitude", "Longitude", "GPS_Accuracy_m", "Evidence_File", "Synced_At"
+  ],
+  DB_TINDAKAN: [
+    "Action_ID", "Airport_Code", "Finding_Location", "Finding_Type", "Description_Measure",
+    "Responsible_Unit", "PIC_Name", "Target_Completion_Date", "Action_Status", "Effectiveness_Check", "Synced_At"
+  ],
+  DB_STRIKE_KP468: [
+    "Strike_ID", "Airport_Code", "Incident_DateTime", "Category", "Reporter", "Validator",
+    "Operator", "Aircraft_Type_Reg", "Flight_Phase", "Part_Struck", "Flight_Effect",
+    "Location_Grid", "Species_Name", "Count_and_Mass", "Latitude", "Longitude", "GPS_Accuracy_m", "Chronology", "Synced_At"
+  ],
+  REKAP_SPESIES_HEWAN: [
+    "No", "Nama_Spesies_Satwa", "Jumlah_Temuan", "Total_Individu_Ekor", "Proporsi_Persen",
+    "Risiko_Tertinggi", "Rata_Rata_Respons", "Bandara_Terpantau"
+  ],
+  REKAP_ZONASI_RISIKO: [
+    "Zona_Risiko_Operasional", "Jumlah_Temuan", "Individu_Hidup", "Bangkai_FOD", "Total_Objek", "Spesies_Dominan"
+  ],
+  REKAP_GEOTAG_TEMUAN: [
+    "ID_Rekaman", "Kategori", "Bandara", "Waktu_Kejadian", "Lokasi_Grid",
+    "Spesies_dan_Jumlah", "Latitude", "Longitude", "Akurasi_GPS", "Link_Google_Maps"
+  ]
+};
+
+function getTargetSpreadsheet() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+function getOrCreateSheet(ss, sheetName) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+  }
+  const headers = SHEET_HEADERS[sheetName];
+  if (headers && sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#1B365D").setFontColor("#FFFFFF");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function setupSheetsSekarang() {
+  const ss = getTargetSpreadsheet();
+  Object.keys(SHEET_HEADERS).forEach(function(name) {
+    getOrCreateSheet(ss, name);
+  });
+}
+
+function upsertRowById(sheet, rowValues) {
+  const idVal = String(rowValues[0]);
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues().flat().map(String);
+    const foundIdx = existingIds.indexOf(idVal);
+    if (foundIdx !== -1) {
+      sheet.getRange(foundIdx + 2, 1, 1, rowValues.length).setValues([rowValues]);
+      return;
+    }
+  }
+  sheet.appendRow(rowValues);
+}
+
+function replaceTableSheet(sheet, headers, rowsMatrix) {
+  sheet.clearContents();
+  sheet.appendRow(headers);
+  sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#1B365D").setFontColor("#FFFFFF");
+  sheet.setFrozenRows(1);
+  if (rowsMatrix && rowsMatrix.length > 0) {
+    sheet.getRange(2, 1, rowsMatrix.length, headers.length).setValues(rowsMatrix);
+  }
+}
+
+function readSheetRows(ss, sheetName) {
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() <= 1) return [];
+  const numCols = SHEET_HEADERS[sheetName].length;
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, numCols).getValues();
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = getTargetSpreadsheet();
+
+    if (payload.mode === "FULL_SYNC" && payload.tables) {
+      Object.keys(payload.tables).forEach(function(sheetName) {
+        const sheet = getOrCreateSheet(ss, sheetName);
+        const rows = payload.tables[sheetName] || [];
+        if (sheetName.startsWith("REKAP_")) {
+          replaceTableSheet(sheet, SHEET_HEADERS[sheetName], rows);
+        } else {
+          rows.forEach(function(r) { upsertRowById(sheet, r); });
+        }
+      });
+    } else if (payload.sheetName && payload.row) {
+      const sheet = getOrCreateSheet(ss, payload.sheetName);
+      upsertRowById(sheet, payload.row);
+      if (payload.recaps) {
+        Object.keys(payload.recaps).forEach(function(rName) {
+          const rSheet = getOrCreateSheet(ss, rName);
+          replaceTableSheet(rSheet, SHEET_HEADERS[rName], payload.recaps[rName]);
+        });
+      }
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Endpoint GET untuk membaca seluruh baris aktual dari Google Spreadsheet ke Dashboard
+function doGet(e) {
+  try {
+    const ss = getTargetSpreadsheet();
+    const result = {
+      status: "ok",
+      spreadsheetId: SPREADSHEET_ID,
+      timestamp: new Date().toISOString(),
+      tables: {
+        DB_INSPEKSI: readSheetRows(ss, "DB_INSPEKSI"),
+        DB_SIGHTING: readSheetRows(ss, "DB_SIGHTING"),
+        DB_TINDAKAN: readSheetRows(ss, "DB_TINDAKAN"),
+        DB_STRIKE_KP468: readSheetRows(ss, "DB_STRIKE_KP468")
+      }
+    };
+    const jsonStr = JSON.stringify(result);
+    const cb = e && e.parameter && e.parameter.callback;
+    if (cb) {
+      return ContentService.createTextOutput(cb + "(" + jsonStr + ")").setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(jsonStr).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+    }
+
+    function openSheetsModal() {
+      document.getElementById("cfg-sheets-url").value = appState.sheetsConfig.spreadsheetUrl || DEFAULT_SPREADSHEET_URL;
+      document.getElementById("cfg-webapp-url").value = appState.sheetsConfig.webAppUrl || "";
+      document.getElementById("cfg-autosync").checked = appState.sheetsConfig.autoSync !== false;
+      document.getElementById("apps-script-code").value = generateAppsScriptCode();
+      document.getElementById("sheets-modal").classList.remove("hidden");
+    }
+
+    function closeSheetsModal() {
+      document.getElementById("sheets-modal").classList.add("hidden");
+    }
+
+    function saveSheetsConfig() {
+      const sUrl = document.getElementById("cfg-sheets-url").value.trim() || DEFAULT_SPREADSHEET_URL;
+      const wUrl = document.getElementById("cfg-webapp-url").value.trim();
+      const autoSync = document.getElementById("cfg-autosync").checked;
+
+      if (wUrl && wUrl.includes("/home/projects/") && wUrl.endsWith("/edit")) {
+        showToast(
+          "URL Web App Tidak Valid",
+          "Anda memasukkan URL editor (/edit). Harap gunakan URL Web App hasil Deploy yang berakhiran /exec.",
+          "error"
+        );
+        return;
+      }
+
+      appState.sheetsConfig = { spreadsheetUrl: sUrl, webAppUrl: wUrl, autoSync };
+      saveState();
+      updateSheetsSyncUI();
+      showToast("Konfigurasi Tersimpan", "Pengaturan Google Spreadsheet berhasil diperbarui.", "success");
+    }
+
+    function updateSheetsSyncUI() {
+      const openBtn = document.getElementById("btn-open-sheets");
+      if (openBtn) {
+        openBtn.href = appState.sheetsConfig.spreadsheetUrl || DEFAULT_SPREADSHEET_URL;
+      }
+      const pill = document.getElementById("sheets-status-pill");
+      if (!pill) return;
+      const hasExec = appState.sheetsConfig.webAppUrl && appState.sheetsConfig.webAppUrl.includes("/exec");
+      if (hasExec) {
+        pill.className = "px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Auto-Sync Sheets Aktif</span>`;
+      } else {
+        pill.className = "px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition flex items-center gap-1.5";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Atur URL Web App (/exec)</span>`;
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const ta = document.getElementById("apps-script-code");
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      showToast("Skrip Tersalin", "Kode Code.gs (7 tab sheet) berhasil disalin ke clipboard.", "success");
+    }
+
+    function formatRowForSheet(sheetName, item) {
+      const nowIso = new Date().toISOString();
+      if (sheetName === "DB_INSPEKSI") {
+        return [
+          item.id, item.airport, item.date, item.shift, item.startTime, item.endTime,
+          item.inspector, item.coordinator, item.weather, item.plannedHa, item.actualHa,
+          item.route, item.lat, item.lng, item.acc, item.notes, nowIso
+        ];
+      }
+      if (sheetName === "DB_SIGHTING") {
+        return [
+          item.id, item.airport, item.date, item.time, item.zone, item.areaType,
+          item.grid, item.species, item.count, item.behavior, item.proximity,
+          item.attractant, item.risk, item.responseMin, item.mitigation,
+          item.lat, item.lng, item.acc, item.evidenceFile || "", nowIso
+        ];
+      }
+      if (sheetName === "DB_TINDAKAN") {
+        return [
+          item.id, item.airport, item.location, item.type, item.desc,
+          item.unit, item.pic, item.targetDate, item.status, item.effectiveness, nowIso
+        ];
+      }
+      if (sheetName === "DB_STRIKE_KP468") {
+        return [
+          item.id, item.airport, item.datetime, item.category, item.reporter, item.validator,
+          item.operator, item.aircraft, item.phase, item.part, item.effect,
+          item.location, item.species, item.mass, item.lat, item.lng, item.acc, item.chronology, nowIso
+        ];
+      }
+      return [];
+    }
+
+    function buildRecapMatrices() {
+      const { rekapSpesies, rekapZonasi, geotagRows } = computeRecapDatasets(appState.sightings, appState.strikeReports);
+      return {
+        REKAP_SPESIES_HEWAN: rekapSpesies.map((r) => [
+          r.no, r.species, r.records, r.totalIndiv, r.pct, r.maxRisk, r.avgResp, r.airports
+        ]),
+        REKAP_ZONASI_RISIKO: rekapZonasi.map((z) => [
+          z.zone, z.records, z.liveCount, z.carcassCount, z.totalObj, z.dominant
+        ]),
+        REKAP_GEOTAG_TEMUAN: geotagRows.map((g) => [
+          g.id, g.category, g.airport, g.datetime, g.location, g.speciesCount, g.lat, g.lng, g.acc, g.mapsUrl
+        ])
+      };
+    }
+
+    function syncRecordToGoogleSheets(sheetName, record) {
+      const wUrl = appState.sheetsConfig.webAppUrl;
+      if (!appState.sheetsConfig.autoSync || !wUrl || !wUrl.includes("/exec")) return;
+
+      const payload = {
+        mode: "UPSERT_RECORD",
+        sheetName,
+        row: formatRowForSheet(sheetName, record),
+        recaps: buildRecapMatrices()
+      };
+
+      fetch(wUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch((err) => console.warn("Sync error:", err));
+    }
+
+    function syncAllToGoogleSheets() {
+      const wUrl = appState.sheetsConfig.webAppUrl;
+      if (!wUrl || !wUrl.includes("/exec")) {
+        openSheetsModal();
+        showToast("URL Web App Diperlukan", "Masukkan URL Web App Apps Script (/exec) terlebih dahulu.", "warning");
+        return;
+      }
+
+      const recaps = buildRecapMatrices();
+      const payload = {
+        mode: "FULL_SYNC",
+        tables: {
+          DB_INSPEKSI: appState.inspections.map((x) => formatRowForSheet("DB_INSPEKSI", x)),
+          DB_SIGHTING: appState.sightings.map((x) => formatRowForSheet("DB_SIGHTING", x)),
+          DB_TINDAKAN: appState.actions.map((x) => formatRowForSheet("DB_TINDAKAN", x)),
+          DB_STRIKE_KP468: appState.strikeReports.map((x) => formatRowForSheet("DB_STRIKE_KP468", x)),
+          ...recaps
+        }
+      };
+
+      fetch(wUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          showToast("Sinkronisasi Terkirim", "Seluruh 7 tab Google Spreadsheet telah diperbarui.", "success");
+        })
+        .catch(() => {
+          showToast("Gagal Sinkronisasi", "Periksa koneksi internet atau izin akses Web App (/exec).", "error");
+        });
+    }
+
+    function normalizeSheetDate(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      return s;
+    }
+
+    function normalizeSheetTime(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{2}:\d{2}/.test(s)) return s.slice(0, 5);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.toTimeString().slice(0, 5);
+      return s;
+    }
+
+    function applySpreadsheetTablesToState(tables) {
+      if (!tables) return;
+
+      if (Array.isArray(tables.DB_INSPEKSI)) {
+        appState.inspections = tables.DB_INSPEKSI
+          .filter((r) => r && r[0])
+          .map((r) => ({
+            id: String(r[0]),
+            airport: String(r[1] || "UPG"),
+            date: normalizeSheetDate(r[2]),
+            shift: String(r[3] || "Sore"),
+            startTime: normalizeSheetTime(r[4]),
+            endTime: normalizeSheetTime(r[5]),
+            inspector: String(r[6] || ""),
+            coordinator: String(r[7] || ""),
+            weather: String(r[8] || ""),
+            plannedHa: Number(r[9]) || 0,
+            actualHa: Number(r[10]) || 0,
+            route: String(r[11] || ""),
+            lat: String(r[12] || ""),
+            lng: String(r[13] || ""),
+            acc: String(r[14] || ""),
+            notes: String(r[15] || "")
+          }))
+          .reverse();
+      }
+
+      if (Array.isArray(tables.DB_SIGHTING)) {
+        appState.sightings = tables.DB_SIGHTING
+          .filter((r) => r && r[0])
+          .map((r) => ({
+            id: String(r[0]),
+            airport: String(r[1] || "UPG"),
+            date: normalizeSheetDate(r[2]),
+            time: normalizeSheetTime(r[3]),
+            zone: String(r[4] || "Zona Merah (Runway & Taxiway)"),
+            areaType: String(r[5] || ""),
+            grid: String(r[6] || ""),
+            species: String(r[7] || ""),
+            count: Number(r[8]) || 0,
+            behavior: String(r[9] || ""),
+            proximity: String(r[10] || ""),
+            attractant: String(r[11] || ""),
+            risk: String(r[12] || "Sedang"),
+            responseMin: Number(r[13]) || 0,
+            mitigation: String(r[14] || ""),
+            lat: String(r[15] || ""),
+            lng: String(r[16] || ""),
+            acc: String(r[17] || ""),
+            evidenceFile: String(r[18] || "")
+          }))
+          .reverse();
+      }
+
+      if (Array.isArray(tables.DB_TINDAKAN)) {
+        appState.actions = tables.DB_TINDAKAN
+          .filter((r) => r && r[0])
+          .map((r) => ({
+            id: String(r[0]),
+            airport: String(r[1] || "UPG"),
+            location: String(r[2] || ""),
+            type: String(r[3] || ""),
+            desc: String(r[4] || ""),
+            unit: String(r[5] || ""),
+            pic: String(r[6] || ""),
+            targetDate: normalizeSheetDate(r[7]),
+            status: String(r[8] || "Terbuka"),
+            effectiveness: String(r[9] || "")
+          }))
+          .reverse();
+      }
+
+      if (Array.isArray(tables.DB_STRIKE_KP468)) {
+        appState.strikeReports = tables.DB_STRIKE_KP468
+          .filter((r) => r && r[0])
+          .map((r) => ({
+            id: String(r[0]),
+            airport: String(r[1] || "UPG"),
+            datetime: String(r[2] || ""),
+            category: String(r[3] || ""),
+            reporter: String(r[4] || ""),
+            validator: String(r[5] || ""),
+            operator: String(r[6] || ""),
+            aircraft: String(r[7] || ""),
+            phase: String(r[8] || ""),
+            part: String(r[9] || ""),
+            effect: String(r[10] || ""),
+            location: String(r[11] || ""),
+            species: String(r[12] || ""),
+            mass: String(r[13] || ""),
+            lat: String(r[14] || ""),
+            lng: String(r[15] || ""),
+            acc: String(r[16] || ""),
+            chronology: String(r[17] || "")
+          }))
+          .reverse();
+      }
+
+      saveState();
+      renderAll();
+
+      const badge = document.getElementById("data-source-badge");
+      if (badge) {
+        badge.className = "px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold";
+        badge.textContent = `Live Google Sheets (${new Date().toLocaleTimeString("id-ID")})`;
+      }
+    }
+
+    function pullFromGoogleSheetsJsonp(wUrl) {
+      return new Promise((resolve, reject) => {
+        const cbName = "whmpSheetsCb_" + Date.now();
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error("Timeout membaca Google Sheets"));
+        }, 9000);
+
+        window[cbName] = function (data) {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        const sep = wUrl.includes("?") ? "&" : "?";
+        script.src = `${wUrl}${sep}action=readAll&callback=${cbName}`;
+        script.onerror = function () {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          reject(new Error("Gagal memuat skrip dari Google Apps Script"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function pullFromGoogleSheets(manualTrigger = false) {
+      const wUrl = appState.sheetsConfig.webAppUrl;
+      if (!wUrl || !wUrl.includes("/exec")) {
+        if (manualTrigger) {
+          openSheetsModal();
+          showToast("URL Web App Diperlukan", "Masukkan URL Web App Apps Script (/exec) untuk menarik data dari Spreadsheet.", "warning");
+        }
+        return;
+      }
+      if (isPullingFromSheets) return;
+      isPullingFromSheets = true;
+
+      try {
+        let data = null;
+        try {
+          const sep = wUrl.includes("?") ? "&" : "?";
+          const res = await fetch(`${wUrl}${sep}action=readAll`, { method: "GET" });
+          data = await res.json();
+        } catch (corsErr) {
+          data = await pullFromGoogleSheetsJsonp(wUrl);
+        }
+
+        if (data && data.status === "ok" && data.tables) {
+          applySpreadsheetTablesToState(data.tables);
+          if (manualTrigger) {
+            showToast("Data Spreadsheet Dimuat", "Dashboard diperbarui sesuai isi terkini pada Google Spreadsheet.", "success");
+          }
+        } else if (manualTrigger) {
+          showToast("Respons Tidak Valid", "Pastikan Code.gs terbaru sudah di-Deploy ulang sebagai New version.", "warning");
+        }
+      } catch (err) {
+        if (manualTrigger) {
+          showToast("Gagal Tarik Data", "Pastikan Web App Apps Script sudah diperbarui (New version) dengan akses Anyone.", "error");
+        }
+      } finally {
+        isPullingFromSheets = false;
+      }
+    }
+
+    function exportCSV() {
+      const { sightings } = getFilteredData();
+      const headers = ["Sighting_ID", "Airport", "Date", "Time", "Zone", "Grid", "Species", "Count", "Risk", "Response_Min", "Latitude", "Longitude", "Mitigation"];
+      const lines = [headers.join(",")];
+      sightings.forEach((s) => {
+        const row = [
+          s.id, s.airport, s.date, s.time, `"${s.zone}"`, `"${s.grid}"`, `"${s.species}"`,
+          s.count, s.risk, s.responseMin, s.lat || "", s.lng || "", `"${s.mitigation}"`
+        ];
+        lines.push(row.join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `WHMP_Database_${appState.selectedAirport}_202612.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV Diunduh", "Database sighting & koordinat geotag berhasil diunduh.", "success");
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. INITIALIZATION ON LOAD
+    // -----------------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", function () {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      ["ins-date", "sgt-date", "act-target"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = todayIso;
+      });
+
+      const aptSel = document.getElementById("airport-filter");
+      if (aptSel) aptSel.value = appState.selectedAirport || "UPG";
+
+      populateSpeciesDropdown("");
+      renderAll();
+
+      // Tarik data terbaru dari Google Spreadsheet saat aplikasi dibuka & berkala tiap 30 detik
+      if (appState.sheetsConfig.webAppUrl && appState.sheetsConfig.webAppUrl.includes("/exec")) {
+        pullFromGoogleSheets(false);
+        setInterval(() => {
+          if (appState.sheetsConfig.autoSync) {
+            pullFromGoogleSheets(false);
+          }
+        }, 30000);
+      }
+    });
+  </script>
+</body>
+</html>

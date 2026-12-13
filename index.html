@@ -1650,8 +1650,10 @@
 
     const STORAGE_KEY = "whmp_command_center_state_v4";
     const SHEETS_CFG_KEY = "whmp_sheets_config_v4";
-    const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM/edit?usp=sharing";
-    const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyq3OFF4G49Ir_1EENAMY4Mx0mrJ6Pp4b19JQUaIBSHzngpC7vE5n3Mf8EKUaS5C80O/exec";
+    const LEGACY_MASTER_DB_ID = "1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM";
+    const DEFAULT_UPG_SHEET_ID = "1T2JV3u9pqZQvr5r3VFtyOtSG2ImHps9wgMf1zzmWY6Y";
+    const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1T2JV3u9pqZQvr5r3VFtyOtSG2ImHps9wgMf1zzmWY6Y/edit?usp=sharing";
+    const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzU7FU-wwM6aBe-iKHGxPVpfGXEP4oXiC9Lc8ttApLrvo5uJqf7jk0ke3LAzDP6SOHY/exec";
 
     let AIRPORT_COORDS = {
       HLP: { name: "Halim Perdanakusuma (HLP)", lat: "-6.2666", lng: "106.8910" },
@@ -1804,7 +1806,7 @@
         webAppUrl: DEFAULT_WEBAPP_URL,
         airportSheets: {
           UPG: {
-            id: "1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM",
+            id: DEFAULT_UPG_SHEET_ID,
             url: DEFAULT_SPREADSHEET_URL
           }
         }
@@ -2012,16 +2014,25 @@
         const def = cloneDefaultState();
         const mergedCustomAirports = { ...(parsed.customAirports || {}) };
         Object.assign(AIRPORT_COORDS, mergedCustomAirports);
+        const mergedAirportSheets = {
+          ...def.sheetsConfig.airportSheets,
+          ...((parsed.sheetsConfig && parsed.sheetsConfig.airportSheets) || {})
+        };
+        // Migrasi otomatis jika UPG masih menunjuk ke Master-DB lama
+        if (mergedAirportSheets.UPG && String(mergedAirportSheets.UPG.url || "").includes(LEGACY_MASTER_DB_ID)) {
+          mergedAirportSheets.UPG = {
+            id: DEFAULT_UPG_SHEET_ID,
+            url: DEFAULT_SPREADSHEET_URL
+          };
+        }
+        const savedMainUrl = (parsed.sheetsConfig && parsed.sheetsConfig.spreadsheetUrl) || DEFAULT_SPREADSHEET_URL;
         return {
           filters: { ...def.filters, ...(parsed.filters || {}) },
           customAirports: mergedCustomAirports,
           sheetsConfig: {
-            ...def.sheetsConfig,
-            ...(parsed.sheetsConfig || {}),
-            airportSheets: {
-              ...def.sheetsConfig.airportSheets,
-              ...((parsed.sheetsConfig && parsed.sheetsConfig.airportSheets) || {})
-            }
+            spreadsheetUrl: savedMainUrl.includes(LEGACY_MASTER_DB_ID) ? DEFAULT_SPREADSHEET_URL : savedMainUrl,
+            webAppUrl: (parsed.sheetsConfig && parsed.sheetsConfig.webAppUrl) || DEFAULT_WEBAPP_URL,
+            airportSheets: mergedAirportSheets
           },
           inspections: Array.isArray(parsed.inspections) ? parsed.inspections : def.inspections,
           sightings: Array.isArray(parsed.sightings) ? parsed.sightings : def.sightings,
@@ -2078,14 +2089,23 @@
         const raw = localStorage.getItem(SHEETS_CFG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState.sheetsConfig = {
-            spreadsheetUrl: parsed.spreadsheetUrl || DEFAULT_SPREADSHEET_URL,
-            webAppUrl: parsed.webAppUrl || DEFAULT_WEBAPP_URL,
-            airportSheets: {
-              ...(appState.sheetsConfig.airportSheets || {}),
-              ...(parsed.airportSheets || {})
-            }
+          const mergedMap = {
+            ...(appState.sheetsConfig.airportSheets || {}),
+            ...(parsed.airportSheets || {})
           };
+          if (mergedMap.UPG && String(mergedMap.UPG.url || "").includes(LEGACY_MASTER_DB_ID)) {
+            mergedMap.UPG = {
+              id: DEFAULT_UPG_SHEET_ID,
+              url: DEFAULT_SPREADSHEET_URL
+            };
+          }
+          const rawMainUrl = parsed.spreadsheetUrl || DEFAULT_SPREADSHEET_URL;
+          appState.sheetsConfig = {
+            spreadsheetUrl: rawMainUrl.includes(LEGACY_MASTER_DB_ID) ? DEFAULT_SPREADSHEET_URL : rawMainUrl,
+            webAppUrl: parsed.webAppUrl || DEFAULT_WEBAPP_URL,
+            airportSheets: mergedMap
+          };
+          saveState();
         }
       } catch (_) {}
       refreshAirportDropdownOptions();
@@ -3830,14 +3850,15 @@
     // =========================================================================
     function getSpreadsheetId(url) {
       const match = String(url || "").match(/\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? match[1] : "1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM";
+      return match ? match[1] : DEFAULT_UPG_SHEET_ID;
     }
 
     function openSheetsConfigModal() {
       const modal = document.getElementById("sheets-config-modal");
       const spInput = document.getElementById("cfg-spreadsheet-url");
       const waInput = document.getElementById("cfg-webapp-url");
-      if (spInput) spInput.value = appState.sheetsConfig.spreadsheetUrl || DEFAULT_SPREADSHEET_URL;
+      const activeAir = appState.filters.airport || "UPG";
+      if (spInput) spInput.value = getSpreadsheetUrlForAirport(activeAir);
       if (waInput) waInput.value = appState.sheetsConfig.webAppUrl || DEFAULT_WEBAPP_URL;
       renderAirportSheetsRegistry();
       if (modal) modal.classList.remove("hidden");
@@ -3850,12 +3871,24 @@
     function saveSheetsConfig() {
       const spUrl = document.getElementById("cfg-spreadsheet-url").value.trim();
       const waUrl = document.getElementById("cfg-webapp-url").value.trim();
-      if (spUrl) appState.sheetsConfig.spreadsheetUrl = spUrl;
+      const activeAir = appState.filters.airport || "UPG";
+      if (spUrl) {
+        appState.sheetsConfig.spreadsheetUrl = spUrl;
+        if (activeAir !== "ALL") {
+          if (!appState.sheetsConfig.airportSheets) appState.sheetsConfig.airportSheets = {};
+          appState.sheetsConfig.airportSheets[activeAir] = {
+            id: getSpreadsheetId(spUrl),
+            url: spUrl
+          };
+        }
+      }
       if (waUrl) appState.sheetsConfig.webAppUrl = waUrl;
       saveState();
       updateActiveSpreadsheetHeader();
+      renderAirportSheetsRegistry();
       closeSheetsConfigModal();
-      showToast("Konfigurasi Disimpan", "Pengaturan URL Google Sheets & Apps Script aktif.", "success");
+      pullFromGoogleSheets(true);
+      showToast("Konfigurasi Disimpan", `Tautan WHMP_DB_${activeAir} & Apps Script diperbarui.`, "success");
     }
 
     async function syncRecordToGoogleSheets(sheetName, record, photoBase64 = "") {

@@ -385,36 +385,10 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi per Zonasi Risiko</h2>
-              <p class="text-[11px] text-slate-500">Perbandingan kejadian &amp; rata-rata waktu respons</p>
+              <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi Tipe Area * (Sighting)</h2>
+              <p class="text-[11px] text-slate-500">Pengelompokan observasi satwa berdasarkan kategori area lapangan</p>
             </div>
-            <button type="button" onclick="downloadTableCSV('zone-recap')"
-                    class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
-              Unduh CSV Tabel
-            </button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-navy-900 text-white">
-                <tr>
-                  <th class="p-2 rounded-tl-lg">Zonasi Risiko</th>
-                  <th class="p-2 text-center">Kejadian</th>
-                  <th class="p-2 text-center">Total Ekor</th>
-                  <th class="p-2 rounded-tr-lg text-center">Rata-rata Respons</th>
-                </tr>
-              </thead>
-              <tbody id="recap-zone-body" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi Titik Geotag GPS</h2>
-              <p class="text-[11px] text-slate-500">Daftar koordinat aktual lapangan (klik untuk buka peta)</p>
-            </div>
-            <button type="button" onclick="downloadTableCSV('geotag-recap')"
+            <button type="button" onclick="downloadTableCSV('sighting-area-recap')"
                     class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
               Unduh CSV Tabel
             </button>
@@ -423,34 +397,39 @@
             <table class="w-full text-left text-xs border-collapse">
               <thead class="bg-navy-900 text-white sticky top-0">
                 <tr>
-                  <th class="p-2 rounded-tl-lg">ID</th>
-                  <th class="p-2">Lokasi / Grid</th>
-                  <th class="p-2">Koordinat GPS</th>
-                  <th class="p-2 rounded-tr-lg text-center">Peta</th>
+                  <th class="p-2 rounded-tl-lg">Tipe Area (Sighting)</th>
+                  <th class="p-2 text-center">Jumlah Kejadian</th>
+                  <th class="p-2 rounded-tr-lg text-center">Total Ekor</th>
                 </tr>
               </thead>
-              <tbody id="recap-geotag-body" class="divide-y divide-slate-200"></tbody>
+              <tbody id="recap-sighting-area-body" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
         </div>
-      </div>
-
-      <!-- Analitik Korelasi Shift Patroli & Kondisi Cuaca -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="mb-3">
-            <h2 class="text-sm font-extrabold text-navy-900">Korelasi Aktivitas Satwa per Shift Waktu</h2>
-            <p class="text-[11px] text-slate-500">Distribusi kemunculan satwa berdasarkan jendela waktu patroli (Pagi, Sore, Malam)</p>
-          </div>
-          <div id="shift-correlation-bars" class="space-y-2.5 text-xs"></div>
-        </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="mb-3">
-            <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi Kondisi Cuaca &amp; Sesi Inspeksi</h2>
-            <p class="text-[11px] text-slate-500">Frekuensi patroli harian berdasarkan profil cuaca lapangan</p>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi Lokasi Spesifik / Kode Grid * (Sighting)</h2>
+              <p class="text-[11px] text-slate-500">Rekapitulasi temuan satwa per kode Grid Map aerodrome</p>
+            </div>
+            <button type="button" onclick="downloadTableCSV('sighting-grid-recap')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
+              Unduh CSV Tabel
+            </button>
           </div>
-          <div id="weather-correlation-bars" class="space-y-2.5 text-xs"></div>
+          <div class="overflow-x-auto max-h-60">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-navy-900 text-white sticky top-0">
+                <tr>
+                  <th class="p-2 rounded-tl-lg">Lokasi Spesifik / Kode Grid</th>
+                  <th class="p-2 text-center">Jumlah Kejadian</th>
+                  <th class="p-2 rounded-tr-lg text-center">Total Ekor</th>
+                </tr>
+              </thead>
+              <tbody id="recap-sighting-grid-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -3409,6 +3388,50 @@
           : `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada koordinat GPS.</td></tr>`;
       }
 
+      // 3b. Rekapitulasi Tipe Area (Sighting)
+      const sAreaBody = document.getElementById("recap-sighting-area-body");
+      if (sAreaBody) {
+        const sAreaMap = {};
+        sightings.forEach((s) => {
+          const k = s.areaType || s.zone || "Lainnya";
+          if (!sAreaMap[k]) sAreaMap[k] = { events: 0, animals: 0 };
+          sAreaMap[k].events += 1;
+          sAreaMap[k].animals += Number(s.count) || 0;
+        });
+        const entries = Object.entries(sAreaMap).sort((a, b) => b[1].animals - a[1].animals);
+        sAreaBody.innerHTML = entries.length
+          ? entries.map(([area, d]) => `
+              <tr>
+                <td class="p-2 font-semibold text-slate-800">${escapeHtml(area)}</td>
+                <td class="p-2 text-center font-bold text-navy-900">${d.events}</td>
+                <td class="p-2 text-center font-bold text-blue-700">${d.animals}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data tipe area sighting.</td></tr>`;
+      }
+
+      // 3c. Rekapitulasi Lokasi Spesifik / Kode Grid (Sighting)
+      const sGridBody = document.getElementById("recap-sighting-grid-body");
+      if (sGridBody) {
+        const sGridMap = {};
+        sightings.forEach((s) => {
+          const k = String(s.gridCode || "-").toUpperCase();
+          if (!sGridMap[k]) sGridMap[k] = { events: 0, animals: 0 };
+          sGridMap[k].events += 1;
+          sGridMap[k].animals += Number(s.count) || 0;
+        });
+        const entries = Object.entries(sGridMap).sort((a, b) => b[1].animals - a[1].animals);
+        sGridBody.innerHTML = entries.length
+          ? entries.map(([grid, d]) => `
+              <tr>
+                <td class="p-2 font-mono font-semibold text-slate-800">${escapeHtml(grid)}</td>
+                <td class="p-2 text-center font-bold text-navy-900">${d.events}</td>
+                <td class="p-2 text-center font-bold text-blue-700">${d.animals}</td>
+              </tr>
+            `).join("")
+          : `<tr><td colspan="3" class="p-4 text-center text-slate-400">Belum ada data kode grid sighting.</td></tr>`;
+      }
+
       // 4. Rekapitulasi Tipe Area (Tindakan)
       const aAreaBody = document.getElementById("recap-action-area-body");
       if (aAreaBody) {
@@ -3798,6 +3821,8 @@
       else if (type === "species-recap") data = getFilteredSightings().map((s) => ({ Spesies: s.species, Ekor: s.count, Risiko: s.riskLevel, Zona: s.zone }));
       else if (type === "zone-recap") data = getFilteredSightings().map((s) => ({ Zona: s.zone, Spesies: s.species, Ekor: s.count, ResponsMenit: s.responseMinutes }));
       else if (type === "geotag-recap") data = getFilteredSightings().map((s) => ({ ID: s.id, Grid: s.gridCode, Latitude: s.lat, Longitude: s.lng }));
+      else if (type === "sighting-area-recap") data = getFilteredSightings().map((s) => ({ ID: s.id, TipeArea: s.areaType || s.zone, JumlahEkor: s.count, Grid: s.gridCode }));
+      else if (type === "sighting-grid-recap") data = getFilteredSightings().map((s) => ({ ID: s.id, KodeGrid: s.gridCode, TipeArea: s.areaType || s.zone, JumlahEkor: s.count }));
       else if (type === "action-area-recap") data = getFilteredActions().map((a) => ({ ID: a.id, Lokasi: a.location, Status: a.status }));
       else if (type === "action-grid-recap") data = getFilteredActions().map((a) => ({ ID: a.id, Grid: a.gridCode, Status: a.status }));
 

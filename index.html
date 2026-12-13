@@ -396,7 +396,7 @@
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
           <div class="mb-4">
             <h2 class="text-sm font-bold text-navy-800">Form Pencatatan Sesi Inspeksi Harian (DB_INSPEKSI)</h2>
-            <p class="text-xs text-slate-500">Isi data aktual petugas patroli, cakupan luas unik (hektar), dan koordinat geotag</p>
+            <p class="text-xs text-slate-500">Isi data aktual petugas patroli, perbandingan zona rencana vs. realisasi, dan koordinat geotag</p>
           </div>
 
           <form id="form-inspection" onsubmit="handleInspectionSubmit(event)" class="space-y-3.5 text-xs">
@@ -454,17 +454,36 @@
                 <input type="text" id="ins-weather" value="Berawan sore (Vis. 9 km, Angin 8 kt)" required
                        class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
               </div>
-              <div>
-                <label for="ins-planned-ha" class="block font-semibold text-slate-700 mb-1">Luas Terencana (ha) *</label>
-                <input type="number" step="0.1" id="ins-planned-ha" value="86.5" required
-                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+
+              <!-- Dropdown Check Zona Rencana -->
+              <div class="relative" data-dropdown-wrapper="ins-planned-zones">
+                <label class="block font-semibold text-slate-700 mb-1">Zona Rencana *</label>
+                <button type="button" onclick="toggleCheckDropdown('ins-planned-zones')"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-left flex items-center justify-between gap-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <span id="ins-planned-zones-label" class="truncate font-medium text-slate-800">4 Zona Dipilih</span>
+                  <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="ins-planned-zones-menu" class="hidden absolute left-0 right-0 mt-1 z-30 rounded-xl border border-slate-200 bg-white shadow-xl p-2.5 space-y-1.5 max-h-60 overflow-y-auto"></div>
               </div>
-              <div>
-                <label for="ins-actual-ha" class="block font-semibold text-slate-700 mb-1">Luas Unik Tercakup (ha) *</label>
-                <input type="number" step="0.1" id="ins-actual-ha" value="86.5" required
-                       class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+
+              <!-- Dropdown Check Zona Realisasi -->
+              <div class="relative" data-dropdown-wrapper="ins-actual-zones">
+                <label class="block font-semibold text-slate-700 mb-1">Zona Realisasi *</label>
+                <button type="button" onclick="toggleCheckDropdown('ins-actual-zones')"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-left flex items-center justify-between gap-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <span id="ins-actual-zones-label" class="truncate font-medium text-slate-800">4 Zona Dipilih</span>
+                  <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="ins-actual-zones-menu" class="hidden absolute left-0 right-0 mt-1 z-30 rounded-xl border border-slate-200 bg-white shadow-xl p-2.5 space-y-1.5 max-h-60 overflow-y-auto"></div>
               </div>
             </div>
+
+            <!-- Ringkasan Perbandingan Zona Rencana vs Realisasi -->
+            <div id="ins-zone-comparison-preview" class="rounded-xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900"></div>
 
             <div>
               <label for="ins-route" class="block font-semibold text-slate-700 mb-1">Rute / Kode Grid Diperiksa *</label>
@@ -555,7 +574,7 @@
                 <th class="p-2.5">Bandara & Tanggal</th>
                 <th class="p-2.5">Shift & Jam</th>
                 <th class="p-2.5">Petugas & Validator</th>
-                <th class="p-2.5 text-center">Cakupan Unik</th>
+                <th class="p-2.5">Zona Rencana vs Realisasi</th>
                 <th class="p-2.5 text-center">Temuan / Individu</th>
                 <th class="p-2.5 rounded-tr-xl">Catatan Lapangan & Geotag</th>
               </tr>
@@ -653,6 +672,7 @@
               <label for="sgt-behavior" class="block font-semibold text-slate-700 mb-1">Perilaku Satwa *</label>
               <select id="sgt-behavior" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
                 <option value="Terbang/Melintas">Terbang / Melintas</option>
+                <option value="Terbang Melintasi Runway">Terbang Melintasi Runway</option>
                 <option value="Mencari Makan">Mencari Makan (Foraging)</option>
                 <option value="Bertengger/Istirahat">Bertengger / Istirahat</option>
                 <option value="Melintas Darat">Melintas Darat (Mamalia/Reptil)</option>
@@ -703,10 +723,28 @@
             </div>
           </div>
 
-          <div>
-            <label for="sgt-mitigation" class="block font-semibold text-slate-700 mb-1">Tindakan Mitigasi & Eskalasi Real-Time *</label>
-            <input type="text" id="sgt-mitigation" value="Akustik (Sound Cannon) & Visual (Strobe Light); koordinasi ATC/AMC; satwa menjauh" required
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Dropdown Check Tindakan Mitigasi & Eskalasi Real-Time -->
+            <div class="relative space-y-1.5" data-dropdown-wrapper="sgt-mitigations">
+              <label class="block font-semibold text-slate-700">Tindakan Mitigasi & Eskalasi Real-Time *</label>
+              <button type="button" onclick="toggleCheckDropdown('sgt-mitigations')"
+                      class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-left flex items-center justify-between gap-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <span id="sgt-mitigations-label" class="truncate font-medium text-slate-800">Pilih Tindakan Mitigasi...</span>
+                <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div id="sgt-mitigations-menu" class="hidden absolute left-0 right-0 mt-1 z-30 rounded-xl border border-slate-200 bg-white shadow-xl p-2.5 space-y-1.5 max-h-64 overflow-y-auto"></div>
+              <input type="text" id="sgt-mitigation-note" placeholder="Keterangan tambahan mitigasi (opsional, mis. jam koordinasi ATC/AMC)..."
+                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-[11px] focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+
+            <!-- Dropdown Kondisi Hasil Akhir Keberadaan Satwa (Baku & Urut Abjad) -->
+            <div>
+              <label for="sgt-outcome" class="block font-semibold text-slate-700 mb-1">Kondisi Hasil Akhir Keberadaan Satwa *</label>
+              <select id="sgt-outcome" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+              <p class="text-[11px] text-slate-500 mt-1">Status akhir posisi/keberadaan satwa setelah tindakan mitigasi dilakukan.</p>
+            </div>
           </div>
 
           <!-- Geotag GPS Realtime + Live Camera Capture -->
@@ -791,7 +829,7 @@
                 <th class="p-2.5">Spesies & Jumlah</th>
                 <th class="p-2.5 text-center">Risiko</th>
                 <th class="p-2.5 text-center">Respons</th>
-                <th class="p-2.5 rounded-tr-xl">Mitigasi & Koordinat Geotag</th>
+                <th class="p-2.5 rounded-tr-xl">Mitigasi, Hasil Akhir & Geotag</th>
               </tr>
             </thead>
             <tbody id="sightings-table-body" class="divide-y divide-slate-200"></tbody>
@@ -1319,6 +1357,42 @@
       { id: "chk-8", phase: "Pasca-Inspeksi", text: "Validasi logbook oleh Koordinator WHM & sinkronisasi ke Google Spreadsheet" }
     ];
 
+    const ALL_INSPECTION_ZONES = [
+      "Zona Merah (Runway & Taxiway)",
+      "Zona Oranye (Apron & Stand)",
+      "Zona Kuning (Vegetasi & Perimeter)",
+      "Zona Biru (Eksternal 13 km)"
+    ];
+
+    const MITIGATION_ACTION_OPTIONS = [
+      "Eskalasi dan koordinasi radio real-time ke ATC / AMC",
+      "Eskalasi insiden / temuan ke Koordinator WHM dan Unit Safety (SMS)",
+      "Evakuasi bangkai satwa ke kantong biologis dan pembersihan FOD",
+      "Patroli kendaraan dengan lampu rotari dan klakson terarah",
+      "Pembinaan / teguran langsung kepada kru GSE / katering",
+      "Penangkapan / relokasi satwa darat (koordinasi AVSEC / BKSDA)",
+      "Pengusiran akustik menggunakan Bio-Acoustic / Distress Call",
+      "Pengusiran akustik menggunakan Gas Cannon / Sound Cannon",
+      "Pengusiran piroteknik (Shell Cracker / Screamer / Flare sesuai otorisasi)",
+      "Pengusiran visual menggunakan Lampu Sorot / Strobe Light",
+      "Pengusiran visual menggunakan Laser Genggam (Bird Laser)",
+      "Penutupan kontainer sampah dan pembersihan sisa makanan di lapangan"
+    ];
+
+    // Daftar kondisi hasil akhir keberadaan satwa (bahasa Indonesia baku & terurut sesuai abjad A-Z)
+    const OUTCOME_STATUS_OPTIONS = [
+      "Bangkai satwa dan FOD telah dievakuasi (area dinyatakan clear)",
+      "Berpindah ke area sisi udara (airside) lainnya",
+      "Kembali ke posisi awal setelah pengusiran",
+      "Masuk ke area vegetasi / semak di dalam pagar perimeter",
+      "Satwa berhasil ditangkap dan direlokasi",
+      "Satwa menjauh dari jalur pergerakan pesawat",
+      "Terbang ke luar area sisi udara (airside)",
+      "Terbang meninggi di atas ketinggian jelajah area bandara",
+      "Tetap berada pada posisinya (memerlukan mitigasi lanjutan)",
+      "Tidak teramati lagi di lokasi (hilang dari pantauan visual)"
+    ];
+
     const DEFAULT_SPREADSHEET_ID = "19qPjq9h18JJuZX0X4PrJeiTuiUvV3-gUyyeMu9haZMM";
     const DEFAULT_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_SPREADSHEET_ID}/edit?gid=0#gid=0`;
     const DEFAULT_WEBAPP_URL = "";
@@ -1351,14 +1425,23 @@
           inspector: "Rahman Hakim (WHM-021)",
           coordinator: "Nurul Hidayah (WHM-007)",
           weather: "Berawan sore (Vis. 9 km, Angin 8 kt)",
-          plannedHa: 86.5,
-          actualHa: 83.5,
+          plannedZones: [
+            "Zona Merah (Runway & Taxiway)",
+            "Zona Oranye (Apron & Stand)",
+            "Zona Kuning (Vegetasi & Perimeter)",
+            "Zona Biru (Eksternal 13 km)"
+          ],
+          actualZones: [
+            "Zona Merah (Runway & Taxiway)",
+            "Zona Oranye (Apron & Stand)",
+            "Zona Kuning (Vegetasi & Perimeter)"
+          ],
           route: "UPG-RWY-01, TWY-01, APR-01, VEG-01",
           lat: "-5.0616",
           lng: "119.5540",
           acc: "6",
           photoFile: "IMG_UPG_20261213_1638_GEOTAG.jpg",
-          notes: "3,0 ha UPG-VEG-01 tergenang air pascahujan dicatat sebagai Uninspected Area."
+          notes: "Zona Biru (Eksternal 13 km) dan 3,0 ha UPG-VEG-01 tergenang pascahujan dicatat sebagai Uninspected Area."
         }
       ],
       sightings: [
@@ -1378,7 +1461,8 @@
           responseMin: 2,
           proximity: "±10–15 m dekat pesawat pushback/taxi",
           attractant: "Serangga terbang sore di sekitar apron",
-          mitigation: "Eskalasi ATC/AMC (16:49); pengusiran strobe light & sound cannon (16:50); kawanan menjauh.",
+          mitigation: "Eskalasi dan koordinasi radio real-time ke ATC / AMC; Pengusiran akustik menggunakan Gas Cannon / Sound Cannon; Pengusiran visual menggunakan Lampu Sorot / Strobe Light",
+          outcome: "Satwa menjauh dari jalur pergerakan pesawat",
           lat: "-5.0628",
           lng: "119.5529",
           acc: "5",
@@ -1400,7 +1484,8 @@
           responseMin: 2,
           proximity: "<30 m dekat pesawat parkir",
           attractant: "Sisa remah makanan di dekat stand pesawat",
-          mitigation: "Pengusiran visual/akustik, pembinaan kru GSE, & penerbitan tiket UPG-ACT-20261213-005.",
+          mitigation: "Pembinaan / teguran langsung kepada kru GSE / katering; Pengusiran visual menggunakan Lampu Sorot / Strobe Light",
+          outcome: "Terbang ke luar area sisi udara (airside)",
           lat: "-5.0634",
           lng: "119.5521",
           acc: "6",
@@ -1416,13 +1501,14 @@
           grid: "UPG-RWY-01 (Rumput Barat RWY 03/21)",
           species: "Elanus Caeruleus (Elang Tikus)",
           count: 4,
-          behavior: "Terbang/Melintas",
+          behavior: "Terbang Melintasi Runway",
           smsIndex: "4B",
           risk: "Tinggi",
           responseMin: 2,
           proximity: "Runway strip sisi barat (±75 m dari centerline)",
           attractant: "Mangsa kecil di rumput runway strip",
-          mitigation: "Notifikasi ATC/AMC (17:09); pengusiran sound cannon & strobe (17:10); satwa keluar runway strip.",
+          mitigation: "Eskalasi dan koordinasi radio real-time ke ATC / AMC; Pengusiran akustik menggunakan Gas Cannon / Sound Cannon; Pengusiran visual menggunakan Lampu Sorot / Strobe Light",
+          outcome: "Terbang meninggi di atas ketinggian jelajah area bandara",
           lat: "-5.0598",
           lng: "119.5548",
           acc: "5",
@@ -1444,7 +1530,8 @@
           responseMin: 1,
           proximity: "0 m (Permukaan aspal aktif Runway 03/21)",
           attractant: "Sisa biologis / potensi FOD & pemakan bangkai",
-          mitigation: "Eskalasi ATC/AMC/SMS (1 mnt); evakuasi bangkai ke kantong biologis & FOD clear pukul 17:21 (6 mnt).",
+          mitigation: "Eskalasi dan koordinasi radio real-time ke ATC / AMC; Eskalasi insiden / temuan ke Koordinator WHM dan Unit Safety (SMS); Evakuasi bangkai satwa ke kantong biologis dan pembersihan FOD",
+          outcome: "Bangkai satwa dan FOD telah dievakuasi (area dinyatakan clear)",
           lat: "-5.0616",
           lng: "119.5540",
           acc: "4",
@@ -1651,14 +1738,14 @@
         "const SHEET_HEADERS = {",
         "  DB_INSPEKSI: [",
         '    "Inspection_ID", "Bandara", "Tanggal", "Shift", "Jam_Mulai", "Jam_Selesai",',
-        '    "Petugas_Inspektor", "Validator", "Cuaca", "Luas_Terencana_Ha", "Luas_Unik_Ha",',
+        '    "Petugas_Inspektor", "Validator", "Cuaca", "Zona_Rencana", "Zona_Realisasi",',
         '    "Rute_Grid", "Latitude", "Longitude", "Akurasi_GPS", "Bukti_Foto", "Catatan_Lapangan"',
         "  ],",
         "  DB_SIGHTING: [",
         '    "Sighting_ID", "Bandara", "Tanggal", "Waktu", "Zonasi_Risiko", "Tipe_Area",',
         '    "Lokasi_Grid", "Spesies", "Jumlah_Individu", "Perilaku", "Indeks_SMS", "Tingkat_Risiko",',
         '    "Waktu_Respons_Menit", "Kedekatan_Pesawat", "Atraktan", "Tindakan_Mitigasi",',
-        '    "Latitude", "Longitude", "Akurasi_GPS", "Bukti_Foto"',
+        '    "Hasil_Akhir_Satwa", "Latitude", "Longitude", "Akurasi_GPS", "Bukti_Foto"',
         "  ],",
         "  DB_TINDAKAN: [",
         '    "Action_ID", "Bandara", "Lokasi_Grid", "Jenis_Temuan", "Deskripsi_Korektif",',
@@ -1893,9 +1980,11 @@
 
     function formatRowForSheet(sheetName, item) {
       if (sheetName === "DB_INSPEKSI") {
+        const plannedText = Array.isArray(item.plannedZones) ? item.plannedZones.join("; ") : String(item.plannedZones || "");
+        const actualText = Array.isArray(item.actualZones) ? item.actualZones.join("; ") : String(item.actualZones || "");
         return [
           item.id, item.airport, item.date, item.shift, item.start, item.end,
-          item.inspector, item.coordinator, item.weather, item.plannedHa, item.actualHa,
+          item.inspector, item.coordinator, item.weather, plannedText, actualText,
           item.route, item.lat || "", item.lng || "", item.acc || "", item.photoFile || "", item.notes || ""
         ];
       }
@@ -1904,6 +1993,7 @@
           item.id, item.airport, item.date, item.time, item.zone, item.areaType,
           item.grid, item.species, item.count, item.behavior, item.smsIndex || "4B", item.risk,
           item.responseMin, item.proximity, item.attractant, item.mitigation,
+          item.outcome || "Satwa menjauh dari jalur pergerakan pesawat",
           item.lat || "", item.lng || "", item.acc || "", item.photoFile || ""
         ];
       }
@@ -2092,12 +2182,19 @@
     }
 
     function normalizeSheetDate(val) {
-      if (!val) return "";
-      const s = String(val).trim();
+      const s = String(val || "").trim();
+      if (!s) return new Date().toISOString().slice(0, 10);
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
       return s;
+    }
+
+    function parseZoneListCell(rawVal) {
+      if (Array.isArray(rawVal)) return rawVal;
+      const str = String(rawVal || "").trim();
+      if (!str || !isNaN(Number(str))) return [...ALL_INSPECTION_ZONES];
+      return str.split(";").map((s) => s.trim()).filter(Boolean);
     }
 
     function applySpreadsheetTablesToState(tables) {
@@ -2113,8 +2210,8 @@
           inspector: String(r[6] || "-"),
           coordinator: String(r[7] || "-"),
           weather: String(r[8] || "-"),
-          plannedHa: parseFloat(r[9]) || 0,
-          actualHa: parseFloat(r[10]) || 0,
+          plannedZones: parseZoneListCell(r[9]),
+          actualZones: parseZoneListCell(r[10]),
           route: String(r[11] || "-"),
           lat: String(r[12] || ""),
           lng: String(r[13] || ""),
@@ -2124,28 +2221,32 @@
         }));
       }
       if (Array.isArray(tables.DB_SIGHTING)) {
-        appState.sightings = tables.DB_SIGHTING.filter((r) => r && r[0]).map((r) => ({
-          id: String(r[0]),
-          airport: String(r[1] || "UPG"),
-          date: normalizeSheetDate(r[2]),
-          time: String(r[3] || "00:00"),
-          zone: String(r[4] || "Zona Merah (Runway & Taxiway)"),
-          areaType: String(r[5] || "Runway/Runway Strip"),
-          grid: String(r[6] || "-"),
-          species: String(r[7] || "-"),
-          count: parseInt(r[8], 10) || 0,
-          behavior: String(r[9] || "Terbang/Melintas"),
-          smsIndex: String(r[10] || "4B"),
-          risk: String(r[11] || "Sedang"),
-          responseMin: parseFloat(r[12]) || 0,
-          proximity: String(r[13] || "-"),
-          attractant: String(r[14] || "-"),
-          mitigation: String(r[15] || "-"),
-          lat: String(r[16] || ""),
-          lng: String(r[17] || ""),
-          acc: String(r[18] || ""),
-          photoFile: String(r[19] || "")
-        }));
+        appState.sightings = tables.DB_SIGHTING.filter((r) => r && r[0]).map((r) => {
+          const hasOutcomeCol = r.length >= 21;
+          return {
+            id: String(r[0]),
+            airport: String(r[1] || "UPG"),
+            date: normalizeSheetDate(r[2]),
+            time: String(r[3] || "00:00"),
+            zone: String(r[4] || "Zona Merah (Runway & Taxiway)"),
+            areaType: String(r[5] || "Runway/Runway Strip"),
+            grid: String(r[6] || "-"),
+            species: String(r[7] || "-"),
+            count: parseInt(r[8], 10) || 0,
+            behavior: String(r[9] || "Terbang/Melintas"),
+            smsIndex: String(r[10] || "4B"),
+            risk: String(r[11] || "Sedang"),
+            responseMin: parseFloat(r[12]) || 0,
+            proximity: String(r[13] || "-"),
+            attractant: String(r[14] || "-"),
+            mitigation: String(r[15] || "-"),
+            outcome: hasOutcomeCol ? String(r[16] || "Satwa menjauh dari jalur pergerakan pesawat") : "Satwa menjauh dari jalur pergerakan pesawat",
+            lat: String(hasOutcomeCol ? (r[17] || "") : (r[16] || "")),
+            lng: String(hasOutcomeCol ? (r[18] || "") : (r[17] || "")),
+            acc: String(hasOutcomeCol ? (r[19] || "") : (r[18] || "")),
+            photoFile: String(hasOutcomeCol ? (r[20] || "") : (r[19] || ""))
+          };
+        });
       }
       if (Array.isArray(tables.DB_TINDAKAN)) {
         appState.actions = tables.DB_TINDAKAN.filter((r) => r && r[0]).map((r) => ({
@@ -2369,12 +2470,13 @@
 
     function exportCSV() {
       const rows = [
-        ["Sighting_ID", "Bandara", "Tanggal", "Waktu", "Zonasi", "Lokasi_Grid", "Spesies", "Jumlah", "Indeks_SMS", "Risiko", "Respons_Menit", "Mitigasi", "Latitude", "Longitude", "Akurasi_GPS", "Bukti_Foto"]
+        ["Sighting_ID", "Bandara", "Tanggal", "Waktu", "Zonasi", "Lokasi_Grid", "Spesies", "Jumlah", "Perilaku", "Indeks_SMS", "Risiko", "Respons_Menit", "Mitigasi", "Hasil_Akhir_Satwa", "Latitude", "Longitude", "Akurasi_GPS", "Bukti_Foto"]
       ];
       getFilteredSightings().forEach((s) => {
         rows.push([
-          s.id, s.airport, s.date, s.time, s.zone, s.grid, s.species, s.count,
+          s.id, s.airport, s.date, s.time, s.zone, s.grid, s.species, s.count, s.behavior,
           s.smsIndex || "4B", s.risk, s.responseMin, s.mitigation,
+          s.outcome || "Satwa menjauh dari jalur pergerakan pesawat",
           s.lat || "", s.lng || "", s.acc || "", s.photoFile || ""
         ]);
       });
@@ -2420,10 +2522,6 @@
           const sel = document.getElementById(id);
           if (sel) sel.value = val;
         });
-        const plannedInput = document.getElementById("ins-planned-ha");
-        const actualInput = document.getElementById("ins-actual-ha");
-        if (plannedInput && AIRPORT_META[val]) plannedInput.value = AIRPORT_META[val].plannedHa;
-        if (actualInput && AIRPORT_META[val]) actualInput.value = AIRPORT_META[val].plannedHa;
       }
 
       renderAll();
@@ -2501,6 +2599,148 @@
         riskSel.value = map[idx];
       }
     }
+
+    // -----------------------------------------------------------------------
+    // 4B. MULTI-SELECT CHECK DROPDOWNS & OUTCOME DROPDOWN HELPERS
+    // -----------------------------------------------------------------------
+    const checkDropdownSelections = {
+      "ins-planned-zones": [...ALL_INSPECTION_ZONES],
+      "ins-actual-zones": [...ALL_INSPECTION_ZONES],
+      "sgt-mitigations": [
+        "Eskalasi dan koordinasi radio real-time ke ATC / AMC",
+        "Pengusiran akustik menggunakan Gas Cannon / Sound Cannon",
+        "Pengusiran visual menggunakan Lampu Sorot / Strobe Light"
+      ]
+    };
+
+    const checkDropdownOptionsMap = {
+      "ins-planned-zones": ALL_INSPECTION_ZONES,
+      "ins-actual-zones": ALL_INSPECTION_ZONES,
+      "sgt-mitigations": MITIGATION_ACTION_OPTIONS
+    };
+
+    function renderCheckDropdownMenu(key) {
+      const menu = document.getElementById(`${key}-menu`);
+      if (!menu) return;
+      const options = checkDropdownOptionsMap[key] || [];
+      const selected = checkDropdownSelections[key] || [];
+      const allChecked = options.length > 0 && selected.length === options.length;
+
+      menu.innerHTML = `
+        <label class="flex items-center gap-2 pb-1.5 mb-1 border-b border-slate-200 font-bold text-navy-800 cursor-pointer text-[11px]">
+          <input type="checkbox" ${allChecked ? "checked" : ""} onchange="toggleAllCheckDropdown('${key}', this.checked)" class="rounded text-blue-600" />
+          <span>Pilih Semua (${options.length})</span>
+        </label>
+        ${options
+          .map((opt) => {
+            const isChecked = selected.includes(opt);
+            return `
+            <label class="flex items-start gap-2 py-1 px-1 rounded-lg hover:bg-slate-50 cursor-pointer text-[11px] text-slate-800">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="handleCheckDropdownChange('${key}', '${escapeHtml(opt).replace(/'/g, "\\'")}', this.checked)" class="mt-0.5 rounded text-blue-600 shrink-0" />
+              <span class="leading-snug">${escapeHtml(opt)}</span>
+            </label>`;
+          })
+          .join("")}`;
+
+      updateCheckDropdownSummary(key);
+    }
+
+    function updateCheckDropdownSummary(key) {
+      const labelEl = document.getElementById(`${key}-label`);
+      if (!labelEl) return;
+      const options = checkDropdownOptionsMap[key] || [];
+      const selected = checkDropdownSelections[key] || [];
+
+      if (key.startsWith("ins-")) {
+        if (selected.length === 0) {
+          labelEl.textContent = "Pilih Zonasi...";
+          labelEl.className = "truncate font-medium text-rose-600";
+        } else if (selected.length === options.length) {
+          labelEl.textContent = `Semua Zonasi (${selected.length}/${options.length})`;
+          labelEl.className = "truncate font-semibold text-emerald-700";
+        } else {
+          const shortNames = selected.map((z) => z.split("(")[0].trim());
+          labelEl.textContent = `${selected.length} Zona: ${shortNames.join(", ")}`;
+          labelEl.className = "truncate font-semibold text-navy-800";
+        }
+        updateZoneComparisonPreview();
+      } else {
+        if (selected.length === 0) {
+          labelEl.textContent = "Pilih Tindakan Mitigasi...";
+          labelEl.className = "truncate font-medium text-rose-600";
+        } else {
+          labelEl.textContent = `${selected.length} Tindakan: ${selected[0]}`;
+          labelEl.className = "truncate font-semibold text-navy-800";
+        }
+      }
+    }
+
+    function toggleCheckDropdown(key) {
+      const targetMenu = document.getElementById(`${key}-menu`);
+      if (!targetMenu) return;
+      const willOpen = targetMenu.classList.contains("hidden");
+      document.querySelectorAll("[id$='-menu']").forEach((el) => el.classList.add("hidden"));
+      if (willOpen) {
+        renderCheckDropdownMenu(key);
+        targetMenu.classList.remove("hidden");
+      }
+    }
+
+    function handleCheckDropdownChange(key, value, isChecked) {
+      const current = checkDropdownSelections[key] || [];
+      if (isChecked) {
+        if (!current.includes(value)) current.push(value);
+      } else {
+        checkDropdownSelections[key] = current.filter((v) => v !== value);
+      }
+      renderCheckDropdownMenu(key);
+    }
+
+    function toggleAllCheckDropdown(key, isChecked) {
+      const options = checkDropdownOptionsMap[key] || [];
+      checkDropdownSelections[key] = isChecked ? [...options] : [];
+      renderCheckDropdownMenu(key);
+    }
+
+    function updateZoneComparisonPreview() {
+      const previewEl = document.getElementById("ins-zone-comparison-preview");
+      if (!previewEl) return;
+      const planned = checkDropdownSelections["ins-planned-zones"] || [];
+      const actual = checkDropdownSelections["ins-actual-zones"] || [];
+      const realizedPlanned = planned.filter((z) => actual.includes(z));
+      const uninspected = planned.filter((z) => !actual.includes(z));
+      const extraZones = actual.filter((z) => !planned.includes(z));
+      const pct = planned.length > 0 ? ((realizedPlanned.length / planned.length) * 100).toFixed(1) : "0.0";
+
+      if (planned.length === 0) {
+        previewEl.className = "rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] text-rose-800";
+        previewEl.innerHTML = "Peringatan: Pilih minimal 1 zona pada kolom <b>Zona Rencana</b>.";
+        return;
+      }
+
+      if (uninspected.length === 0) {
+        previewEl.className = "rounded-xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900";
+        previewEl.innerHTML = `Perbandingan Rencana vs. Realisasi: <b>${realizedPlanned.length}/${planned.length} Zona Terealisasi (${pct}%)</b>${extraZones.length ? ` • Tambahan di luar rencana: <b>${escapeHtml(extraZones.join(", "))}</b>` : " • Seluruh zona rencana terpenuhi."}`;
+      } else {
+        previewEl.className = "rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900";
+        previewEl.innerHTML = `Perbandingan Rencana vs. Realisasi: <b>${realizedPlanned.length}/${planned.length} Zona (${pct}%)</b> • Belum terealisasi: <b>${escapeHtml(uninspected.join(", "))}</b>`;
+      }
+    }
+
+    function populateOutcomeDropdown() {
+      const sel = document.getElementById("sgt-outcome");
+      if (!sel) return;
+      sel.innerHTML = OUTCOME_STATUS_OPTIONS.map(
+        (opt) =>
+          `<option value="${escapeHtml(opt)}" ${opt === "Satwa menjauh dari jalur pergerakan pesawat" ? "selected" : ""}>${escapeHtml(opt)}</option>`
+      ).join("");
+    }
+
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-dropdown-wrapper]")) {
+        document.querySelectorAll("[id$='-menu']").forEach((el) => el.classList.add("hidden"));
+      }
+    });
 
     // -----------------------------------------------------------------------
     // 5. GEOTAG GPS REALTIME & LIVE WEBRTC CAMERA CAPTURE
@@ -2694,8 +2934,8 @@
       const inspector = document.getElementById("ins-inspector").value.trim();
       const coordinator = document.getElementById("ins-coordinator").value.trim();
       const weather = document.getElementById("ins-weather").value.trim();
-      const plannedHa = parseFloat(document.getElementById("ins-planned-ha").value) || 0;
-      const actualHa = parseFloat(document.getElementById("ins-actual-ha").value) || 0;
+      const plannedZones = [...(checkDropdownSelections["ins-planned-zones"] || [])];
+      const actualZones = [...(checkDropdownSelections["ins-actual-zones"] || [])];
       const route = document.getElementById("ins-route").value.trim();
       const lat = document.getElementById("ins-lat").value.trim();
       const lng = document.getElementById("ins-lng").value.trim();
@@ -2706,6 +2946,10 @@
         showToast("Nama Petugas Wajib Diisi", "Silakan isi nama petugas inspektor lapangan.", "warning");
         return;
       }
+      if (plannedZones.length === 0) {
+        showToast("Zona Rencana Belum Dipilih", "Pilih minimal 1 zona pada dropdown Zona Rencana.", "warning");
+        return;
+      }
 
       const seq = String(appState.inspections.length + 1).padStart(2, "0");
       const id = `${airport}-INS-${date.replace(/-/g, "")}-S${seq}`;
@@ -2713,7 +2957,7 @@
 
       const record = {
         id, airport, date, shift, start, end, inspector, coordinator,
-        weather, plannedHa, actualHa, route, lat, lng, acc, photoFile, notes
+        weather, plannedZones, actualZones, route, lat, lng, acc, photoFile, notes
       };
 
       appState.inspections.unshift(record);
@@ -2724,7 +2968,7 @@
       capturedPhotoData.ins = null;
       const prevWrap = document.getElementById("ins-photo-preview-wrap");
       if (prevWrap) prevWrap.classList.add("hidden");
-      showToast("Sesi Inspeksi Tersimpan", `ID ${id} atas nama ${inspector} berhasil dicatat.`, "success");
+      showToast("Sesi Inspeksi Tersimpan", `ID ${id} (${actualZones.length}/${plannedZones.length} zona terealisasi) berhasil dicatat.`, "success");
     }
 
     function handleSightingSubmit(event) {
@@ -2747,7 +2991,9 @@
       const responseMin = parseFloat(document.getElementById("sgt-response").value) || 0;
       const proximity = document.getElementById("sgt-proximity").value.trim();
       const attractant = document.getElementById("sgt-attractant").value.trim();
-      const mitigation = document.getElementById("sgt-mitigation").value.trim();
+      const selectedMitigations = [...(checkDropdownSelections["sgt-mitigations"] || [])];
+      const mitigationNote = document.getElementById("sgt-mitigation-note").value.trim();
+      const outcome = document.getElementById("sgt-outcome").value;
       const lat = document.getElementById("sgt-lat").value.trim();
       const lng = document.getElementById("sgt-lng").value.trim();
       const acc = document.getElementById("sgt-acc").value.trim();
@@ -2756,6 +3002,17 @@
         showToast("Spesies Belum Dipilih", "Pilih spesies satwa liar dari dropdown atau ketik secara manual.", "warning");
         return;
       }
+      if (selectedMitigations.length === 0 && !mitigationNote) {
+        showToast("Tindakan Mitigasi Belum Dipilih", "Centang minimal 1 tindakan mitigasi pada dropdown check.", "warning");
+        return;
+      }
+
+      const mitigation = [
+        selectedMitigations.join("; "),
+        mitigationNote ? `Catatan: ${mitigationNote}` : ""
+      ]
+        .filter(Boolean)
+        .join(" | ");
 
       const seq = String(appState.sightings.length + 1).padStart(3, "0");
       const id = `${airport}-SGT-${date.replace(/-/g, "")}-${seq}`;
@@ -2763,7 +3020,7 @@
 
       const record = {
         id, airport, date, time, zone, areaType, grid, species, count,
-        behavior, smsIndex, risk, responseMin, proximity, attractant, mitigation,
+        behavior, smsIndex, risk, responseMin, proximity, attractant, mitigation, outcome,
         lat, lng, acc, photoFile
       };
 
@@ -2772,10 +3029,11 @@
       syncRecordToGoogleSheets("DB_SIGHTING", record);
       renderAll();
 
+      document.getElementById("sgt-mitigation-note").value = "";
       capturedPhotoData.sgt = null;
       const prevWrap = document.getElementById("sgt-photo-preview-wrap");
       if (prevWrap) prevWrap.classList.add("hidden");
-      showToast("Log Satwa Tersimpan", `${species} (${count} ekor) berhasil dicatat & disinkronkan.`, "success");
+      showToast("Log Satwa Tersimpan", `${species} (${count} ekor) — ${outcome}.`, "success");
     }
 
     function handleActionSubmit(event) {
@@ -2905,9 +3163,15 @@
       const actList = getFilteredActions();
       const strList = getFilteredStrikes();
 
-      const totalPlanned = insList.reduce((s, x) => s + (Number(x.plannedHa) || 0), 0);
-      const totalActual = insList.reduce((s, x) => s + (Number(x.actualHa) || 0), 0);
-      const covPct = totalPlanned > 0 ? ((totalActual / totalPlanned) * 100).toFixed(1) : "0.0";
+      let totalPlannedZones = 0;
+      let totalMatchedZones = 0;
+      insList.forEach((x) => {
+        const pZones = Array.isArray(x.plannedZones) ? x.plannedZones : ALL_INSPECTION_ZONES;
+        const aZones = Array.isArray(x.actualZones) ? x.actualZones : ALL_INSPECTION_ZONES;
+        totalPlannedZones += pZones.length;
+        totalMatchedZones += pZones.filter((z) => aZones.includes(z)).length;
+      });
+      const covPct = totalPlannedZones > 0 ? ((totalMatchedZones / totalPlannedZones) * 100).toFixed(1) : "0.0";
 
       const totalInd = sgtList.reduce((s, x) => s + (Number(x.count) || 0), 0);
       const highCrit = sgtList.filter((s) => s.risk === "Tinggi" || s.risk === "Kritis").length;
@@ -2919,7 +3183,7 @@
 
       const cards = [
         { label: "Sesi Inspeksi", val: `${insList.length} Sesi`, sub: "SOP-OPS-WHM-001", color: "border-l-navy-800" },
-        { label: "Cakupan Unik", val: `${covPct}%`, sub: `${totalActual.toFixed(1)} / ${totalPlanned.toFixed(1)} ha`, color: "border-l-emerald-600" },
+        { label: "Realisasi Zona", val: `${covPct}%`, sub: `${totalMatchedZones} / ${totalPlannedZones} zona rencana`, color: "border-l-emerald-600" },
         { label: "Populasi Teramati", val: `${totalInd} Ekor`, sub: `${sgtList.length} catatan unik`, color: "border-l-blue-600" },
         { label: "Risiko Tinggi/Kritis", val: `${highCrit} Temuan`, sub: `Respons rata2 ${avgResp} mnt`, color: "border-l-amber-500" },
         { label: "Strike / Bangkai RWY", val: `${strList.length} Kasus`, sub: "KP 468/2011 & SMS", color: "border-l-rose-600" },
@@ -3343,7 +3607,12 @@
 
       tbody.innerHTML = list
         .map((ins) => {
-          const pct = ins.plannedHa > 0 ? ((ins.actualHa / ins.plannedHa) * 100).toFixed(1) : "100.0";
+          const pZones = Array.isArray(ins.plannedZones) ? ins.plannedZones : ALL_INSPECTION_ZONES;
+          const aZones = Array.isArray(ins.actualZones) ? ins.actualZones : ALL_INSPECTION_ZONES;
+          const matchedCount = pZones.filter((z) => aZones.includes(z)).length;
+          const pct = pZones.length > 0 ? ((matchedCount / pZones.length) * 100).toFixed(1) : "100.0";
+          const missed = pZones.filter((z) => !aZones.includes(z));
+          const shortActual = aZones.map((z) => z.split("(")[0].trim()).join(", ") || "Nihil";
           const relatedSgts = appState.sightings.filter((s) => s.airport === ins.airport && s.date === ins.date);
           const indTotal = relatedSgts.reduce((acc, x) => acc + (Number(x.count) || 0), 0);
           return `
@@ -3361,9 +3630,10 @@
                 <div class="font-bold text-slate-900">${escapeHtml(ins.inspector)}</div>
                 <div class="text-[11px] text-slate-500">Val: ${escapeHtml(ins.coordinator)}</div>
               </td>
-              <td class="p-2.5 text-center">
-                <div class="font-bold">${ins.actualHa} / ${ins.plannedHa} ha</div>
-                <div class="text-[11px] font-semibold text-blue-700">(${pct}%)</div>
+              <td class="p-2.5">
+                <div class="font-bold text-slate-900">${matchedCount} / ${pZones.length} Zona <span class="text-blue-700">(${pct}%)</span></div>
+                <div class="text-[11px] text-emerald-700">Realisasi: ${escapeHtml(shortActual)}</div>
+                ${missed.length ? `<div class="text-[10px] text-amber-700 font-semibold">Belum terealisasi: ${escapeHtml(missed.map((z) => z.split("(")[0].trim()).join(", "))}</div>` : ""}
               </td>
               <td class="p-2.5 text-center">
                 <div class="font-bold">${relatedSgts.length} catatan</div>
@@ -3423,6 +3693,7 @@
               </td>
               <td class="p-2.5">
                 <div class="text-slate-700">${escapeHtml(s.mitigation)}</div>
+                ${s.outcome ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-[11px]">Hasil Akhir: ${escapeHtml(s.outcome)}</span></div>` : ""}
                 <div class="flex flex-wrap gap-1.5 mt-1 text-[10px] font-mono">
                   ${s.lat && s.lng ? `<a href="https://maps.google.com/?q=${encodeURIComponent(s.lat)},${encodeURIComponent(s.lng)}" target="_blank" class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 underline">GPS: ${escapeHtml(s.lat)}, ${escapeHtml(s.lng)}</a>` : ""}
                   ${s.photoFile ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(s.photoFile)}</span>` : ""}
@@ -3541,4 +3812,127 @@
         </div>
 
         <div class="space-y-2 text-xs">
-          <h3 class="font-bold text-navy-800 text-sm border-b border-slate-200 pb-1">1. Rek
+          <h3 class="font-bold text-navy-800 text-sm border-b border-slate-200 pb-1">1. Rekapitulasi Sesi Inspeksi Harian</h3>
+          <table class="w-full border-collapse border border-slate-300 text-left">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-300 p-2">ID Inspeksi</th>
+                <th class="border border-slate-300 p-2">Tanggal & Shift</th>
+                <th class="border border-slate-300 p-2">Petugas Inspektor</th>
+                <th class="border border-slate-300 p-2">Zona Rencana vs Realisasi</th>
+                <th class="border border-slate-300 p-2">Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${insList
+                .map((i) => {
+                  const pZones = Array.isArray(i.plannedZones) ? i.plannedZones : ALL_INSPECTION_ZONES;
+                  const aZones = Array.isArray(i.actualZones) ? i.actualZones : ALL_INSPECTION_ZONES;
+                  const matched = pZones.filter((z) => aZones.includes(z)).length;
+                  return `
+                <tr>
+                  <td class="border border-slate-300 p-2 font-mono">${escapeHtml(i.id)}</td>
+                  <td class="border border-slate-300 p-2">${escapeHtml(i.date)} (${escapeHtml(i.shift)})</td>
+                  <td class="border border-slate-300 p-2 font-semibold">${escapeHtml(i.inspector)}</td>
+                  <td class="border border-slate-300 p-2">${matched}/${pZones.length} Zona (${escapeHtml(aZones.map((z) => z.split("(")[0].trim()).join(", "))})</td>
+                  <td class="border border-slate-300 p-2">${escapeHtml(i.notes)}</td>
+                </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <h3 class="font-bold text-navy-800 text-sm border-b border-slate-200 pb-1">2. Ringkasan Temuan Satwa, Mitigasi & Hasil Akhir</h3>
+          <table class="w-full border-collapse border border-slate-300 text-left">
+            <thead>
+              <tr class="bg-slate-100">
+                <th class="border border-slate-300 p-2">ID</th>
+                <th class="border border-slate-300 p-2">Lokasi</th>
+                <th class="border border-slate-300 p-2">Spesies & Jumlah</th>
+                <th class="border border-slate-300 p-2">Risiko</th>
+                <th class="border border-slate-300 p-2">Tindakan Mitigasi & Hasil Akhir</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sgtList
+                .map(
+                  (s) => `
+                <tr>
+                  <td class="border border-slate-300 p-2 font-mono">${escapeHtml(s.id)}</td>
+                  <td class="border border-slate-300 p-2">${escapeHtml(s.grid)}</td>
+                  <td class="border border-slate-300 p-2">${escapeHtml(s.species)} (${s.count} ekor)</td>
+                  <td class="border border-slate-300 p-2 font-bold">${escapeHtml(s.smsIndex || "4B")} (${escapeHtml(s.risk)})</td>
+                  <td class="border border-slate-300 p-2">${escapeHtml(s.mitigation)}${s.outcome ? ` — <b>Hasil: ${escapeHtml(s.outcome)}</b>` : ""}</td>
+                </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-xs text-center">
+          <div class="p-3 border border-slate-300 rounded-xl">
+            <div class="font-bold">Disusun Oleh,</div>
+            <div class="text-slate-500">Koordinator WHM</div>
+            <div class="h-12"></div>
+            <div class="font-bold underline">Nurul Hidayah (WHM-007)</div>
+          </div>
+          <div class="p-3 border border-slate-300 rounded-xl">
+            <div class="font-bold">Diperiksa Oleh,</div>
+            <div class="text-slate-500">Manajer Safety (SMS)</div>
+            <div class="h-12"></div>
+            <div class="font-bold underline">______________________</div>
+          </div>
+          <div class="p-3 border border-slate-300 rounded-xl">
+            <div class="font-bold">Disetujui Oleh,</div>
+            <div class="text-slate-500">General Manager / Kepala Bandara</div>
+            <div class="h-12"></div>
+            <div class="font-bold underline">______________________</div>
+          </div>
+        </div>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INITIALIZATION ON LOAD
+    // -----------------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", function () {
+      hydrateConfigFromUrl();
+      updateSheetsSyncUI();
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      ["ins-date", "sgt-date", "act-target"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = todayIso;
+      });
+
+      const aptSel = document.getElementById("airport-filter");
+      if (aptSel) aptSel.value = appState.selectedAirport || "UPG";
+
+      renderCheckDropdownMenu("ins-planned-zones");
+      renderCheckDropdownMenu("ins-actual-zones");
+      renderCheckDropdownMenu("sgt-mitigations");
+      populateOutcomeDropdown();
+      populateSpeciesDropdown("");
+      renderAll();
+
+      // Langsung tarik data aktual dari Google Spreadsheet saat dibuka pada perangkat mana pun
+      pullFromGoogleSheets(false);
+
+      // Sinkronisasi berkala setiap 15 detik & saat tab kembali aktif
+      setInterval(() => {
+        if (appState.sheetsConfig.autoSync) {
+          pullFromGoogleSheets(false);
+        }
+      }, 15000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && appState.sheetsConfig.autoSync) {
+          pullFromGoogleSheets(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

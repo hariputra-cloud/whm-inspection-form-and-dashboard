@@ -962,7 +962,8 @@
                 <th class="p-2.5">Perilaku &amp; Atraktan</th>
                 <th class="p-2.5">Risiko SMS</th>
                 <th class="p-2.5">Tindakan Mitigasi</th>
-                <th class="p-2.5 rounded-tr-xl">Hasil Akhir</th>
+                <th class="p-2.5">Hasil Akhir</th>
+                <th class="p-2.5 rounded-tr-xl text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="sightings-table-body" class="divide-y divide-slate-200"></tbody>
@@ -1540,49 +1541,151 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PENGATURAN GOOGLE SHEETS & APPS SCRIPT (DRIVE UPLOAD + DELETE) -->
+  <!-- MODAL: EDIT LOG SATWA & MITIGASI (DB_SIGHTING)                        -->
   <!-- ===================================================================== -->
-  <div id="sheets-config-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
-       onclick="if(event.target === this) closeSheetsConfigModal()">
+  <div id="edit-sighting-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeEditSightingModal()">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 text-xs">
-      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-3 sticky top-0 z-10">
         <div>
-          <h3 class="text-sm font-extrabold">Pengaturan Sinkronisasi Google Sheets &amp; Auto-Upload Drive</h3>
-          <p class="text-[11px] text-slate-300">Pembacaan otomatis lintas perangkat aktif via gviz/tq • Pengaturan Web App cukup 1× saja</p>
+          <h3 class="text-sm font-extrabold">Edit Log Satwa &amp; Mitigasi (Sync Google Sheets)</h3>
+          <p id="edit-sgt-subtitle" class="text-[11px] text-slate-300 font-mono mt-0.5">Sighting ID: -</p>
         </div>
-        <button type="button" onclick="closeSheetsConfigModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">✕</button>
+        <button type="button" onclick="closeEditSightingModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">
+          Tutup ✕
+        </button>
       </div>
-      <div class="p-5 space-y-4">
+
+      <form onsubmit="handleEditSightingSubmit(event)" class="p-5 space-y-3">
+        <input type="hidden" id="edit-sgt-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="edit-sgt-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+            <select id="edit-sgt-airport" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"></select>
+          </div>
+          <div>
+            <label for="edit-sgt-date" class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="edit-sgt-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-sgt-time" class="block font-semibold text-slate-700 mb-1">Waktu *</label>
+            <input type="time" id="edit-sgt-time" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-sgt-grid" class="block font-semibold text-slate-700 mb-1">Kode Grid *</label>
+            <input type="text" id="edit-sgt-grid" list="grid-map-datalist" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-sgt-zone" class="block font-semibold text-slate-700 mb-1">Zonasi Risiko *</label>
+            <select id="edit-sgt-zone" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+              <option value="Zona Merah (Runway & Taxiway)">Zona Merah (Runway &amp; Taxiway)</option>
+              <option value="Zona Oranye (Apron & Stand)">Zona Oranye (Apron &amp; Stand)</option>
+              <option value="Zona Kuning (Vegetasi & Drainase)">Zona Kuning (Vegetasi &amp; Drainase)</option>
+              <option value="Zona Hijau (Perimeter & Sisi Darat)">Zona Hijau (Perimeter &amp; Sisi Darat)</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-sgt-area-type" class="block font-semibold text-slate-700 mb-1">Tipe Area *</label>
+            <select id="edit-sgt-area-type" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+              <option value="Runway / Runway Strip">Runway / Runway Strip</option>
+              <option value="Taxiway / Holding Bay">Taxiway / Holding Bay</option>
+              <option value="Apron / Aircraft Stand">Apron / Aircraft Stand</option>
+              <option value="Drainase / Saluran Air">Drainase / Saluran Air</option>
+              <option value="Area Vegetasi / Rumput">Area Vegetasi / Rumput</option>
+              <option value="Pagar Perimeter / Sisi Darat">Pagar Perimeter / Sisi Darat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="edit-sgt-species" class="block font-semibold text-slate-700 mb-1">Spesies Satwa *</label>
+            <input type="text" id="edit-sgt-species" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-sgt-count" class="block font-semibold text-slate-700 mb-1">Jumlah (Ekor) *</label>
+            <input type="number" id="edit-sgt-count" min="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="edit-sgt-sms" class="block font-semibold text-slate-700 mb-1">Indeks SMS *</label>
+            <input type="text" id="edit-sgt-sms" maxlength="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono uppercase" />
+          </div>
+          <div>
+            <label for="edit-sgt-risk" class="block font-semibold text-slate-700 mb-1">Tingkat Risiko *</label>
+            <select id="edit-sgt-risk" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-bold">
+              <option value="Kritis">Kritis</option>
+              <option value="Tinggi">Tinggi</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Rendah">Rendah</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-sgt-response" class="block font-semibold text-slate-700 mb-1">Respons (Menit)</label>
+            <input type="number" id="edit-sgt-response" min="0" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-sgt-behavior" class="block font-semibold text-slate-700 mb-1">Perilaku Satwa</label>
+            <input type="text" id="edit-sgt-behavior" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-sgt-attractant" class="block font-semibold text-slate-700 mb-1">Kondisi Atraktan</label>
+            <input type="text" id="edit-sgt-attractant" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
         <div>
-          <label for="cfg-spreadsheet-url" class="block font-semibold text-slate-700 mb-1">URL Google Spreadsheet Utama</label>
-          <input type="url" id="cfg-spreadsheet-url" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]" />
+          <label for="edit-sgt-mitigation" class="block font-semibold text-slate-700 mb-1">Tindakan Mitigasi (pisahkan dengan titik koma ";") *</label>
+          <textarea id="edit-sgt-mitigation" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
         </div>
+
         <div>
-          <label for="cfg-webapp-url" class="block font-semibold text-slate-700 mb-1">URL Google Apps Script Web App (/exec) — Untuk Simpan, Edit, Hapus &amp; Upload Drive</label>
-          <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]" />
+          <label for="edit-sgt-outcome" class="block font-semibold text-slate-700 mb-1">Kondisi Hasil Akhir *</label>
+          <input type="text" id="edit-sgt-outcome" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="saveSheetsConfig()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold">
-            Simpan Konfigurasi
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditSightingModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+            Batal
           </button>
-          <button type="button" onclick="copyAppsScriptCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
-            Salin Skrip Apps Script (Code.gs)
-          </button>
-          <button type="button" onclick="syncAllToGoogleSheets()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">
-            Kirim Semua Data ke Sheets
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow">
+            Simpan Perubahan &amp; Sync Sheets
           </button>
         </div>
-        <div>
-          <div class="font-bold text-navy-900 mb-1.5">Daftar Spreadsheet Otomatis per Bandara (Google Drive)</div>
-          <div id="airport-sheets-registry-list" class="rounded-xl border border-slate-200 divide-y divide-slate-200 bg-slate-50 max-h-44 overflow-y-auto"></div>
-        </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-600 space-y-1">
-          <p class="font-bold text-navy-900">Fitur Skrip Code.gs Terbaru (Multi-Bandara &amp; Auto-Create):</p>
-          <p>• <strong>Auto-Create Spreadsheet per Bandara:</strong> Saat bandara baru dipilih, Apps Script otomatis membuat file <code>WHMP_DB_[KODE_BANDARA]</code> di folder <code>WHMP_MASTER_DATABASE</code> jika belum ada, atau melanjutkan pengisian jika sudah tersedia.</p>
-          <p>• <strong>Auto-Upload Google Drive:</strong> Foto eviden tindakan otomatis diunggah ke folder <code>WHMP_EVIDEN_TINDAKAN</code> dan tautan Drive tersimpan di Spreadsheet.</p>
-          <p>• <strong>Sinkronisasi Edit &amp; Delete:</strong> Perubahan redaksi maupun penghapusan tiket otomatis memperbarui/menghapus baris pada Spreadsheet bandara terkait.</p>
-        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: KONFIRMASI HAPUS LOG SATWA (DB_SIGHTING)                       -->
+  <!-- ===================================================================== -->
+  <div id="delete-sighting-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeDeleteSightingModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4 text-xs">
+      <div>
+        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px] uppercase">Konfirmasi Penghapusan</span>
+        <h3 class="text-sm font-extrabold text-navy-900 mt-1.5">Hapus Data Log Satwa &amp; Mitigasi?</h3>
+        <p id="del-sgt-summary" class="text-slate-600 mt-1 leading-relaxed">
+          Data akan dihapus dari dashboard dan otomatis dihapus pada database Google Spreadsheet.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeDeleteSightingModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+          Batal
+        </button>
+        <button type="button" onclick="confirmDeleteSighting()"
+                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow">
+          Ya, Hapus Data
+        </button>
       </div>
     </div>
   </div>
@@ -1634,6 +1737,63 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: PENGATURAN SINKRONISASI GOOGLE SHEETS & APPS SCRIPT            -->
+  <!-- ===================================================================== -->
+  <div id="sheets-config-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeSheetsConfigModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 text-xs">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 class="text-sm font-extrabold">Pengaturan Sinkronisasi Google Sheets &amp; Auto-Upload Drive</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">Pembacaan otomatis lintas perangkat via gviz/tq &bull; Pengaturan Web App cukup 1&times; saja</p>
+        </div>
+        <button type="button" onclick="closeSheetsConfigModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="cfg-spreadsheet-url" class="block font-bold text-slate-700 mb-1">URL Google Spreadsheet Bandara Aktif</label>
+          <input type="url" id="cfg-spreadsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..."
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="cfg-webapp-url" class="block font-bold text-slate-700 mb-1">URL Google Apps Script Web App (/exec) &mdash; Untuk Simpan, Edit, Hapus &amp; Upload Drive</label>
+          <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="saveSheetsConfig()"
+                  class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow">
+            Simpan Konfigurasi
+          </button>
+          <button type="button" onclick="copyAppsScriptCode()"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow">
+            Salin Skrip Apps Script (Code.gs)
+          </button>
+          <button type="button" onclick="syncAllToGoogleSheets()"
+                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow">
+            Kirim Semua Data ke Sheets
+          </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h4 class="font-extrabold text-navy-900">Registri Database Spreadsheet per Bandara (Google Drive)</h4>
+              <p class="text-[11px] text-slate-500">Setiap bandara memiliki file <span class="font-mono font-bold">WHMP_DB_[KODE]</span> terpisah otomatis di folder <span class="font-mono">WHMP_MASTER_DATABASE</span></p>
+            </div>
+          </div>
+          <div id="airport-sheets-registry-list" class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-200 bg-slate-50"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2005,6 +2165,8 @@
     let cameraTargetPrefix = "ins";
     let cameraFacingMode = "environment";
     let pendingDeleteActionId = null;
+    let pendingDeleteSightingId = null;
+    let lastMutationTimestamp = 0;
 
     function loadInitialState() {
       try {
@@ -2128,7 +2290,7 @@
         if (currentGlobal) globalSel.value = currentGlobal;
       }
 
-      ["ins-airport", "sgt-airport", "act-airport", "str-airport", "edit-act-airport"].forEach((selId) => {
+      ["ins-airport", "sgt-airport", "act-airport", "str-airport", "edit-act-airport", "edit-sgt-airport"].forEach((selId) => {
         const el = document.getElementById(selId);
         if (!el) return;
         const prev = el.value;
@@ -2914,11 +3076,110 @@
       const targetId = pendingDeleteActionId;
       const targetItem = appState.actions.find((a) => a.id === targetId);
       appState.actions = appState.actions.filter((a) => a.id !== targetId);
+      lastMutationTimestamp = Date.now();
       saveState();
       closeDeleteActionModal();
       renderAll();
-      showToast("Tiket Dihapus", `${targetId} telah dihapus dari daftar monitoring.`, "info");
+      showToast("Tiket Dihapus", `${targetId} telah dihapus dari daftar monitoring & Sheets.`, "info");
       await deleteRecordFromGoogleSheets("DB_TINDAKAN", targetId, targetItem ? targetItem.airport : "");
+    }
+
+    // =========================================================================
+    // LOG SATWA (DB_SIGHTING): EDIT & DELETE TERKONEKSI GOOGLE SHEETS
+    // =========================================================================
+    function openEditSightingModal(sightingId) {
+      const item = appState.sightings.find((s) => s.id === sightingId);
+      if (!item) return;
+      refreshAirportDropdownOptions();
+      document.getElementById("edit-sgt-id").value = item.id;
+      document.getElementById("edit-sgt-subtitle").textContent = `Sighting ID: ${item.id}`;
+      document.getElementById("edit-sgt-airport").value = item.airport || "UPG";
+      document.getElementById("edit-sgt-date").value = normalizeSheetDateValue(item.date) || getTodayDateISO();
+      document.getElementById("edit-sgt-time").value = normalizeSheetTimeValue(item.time) || "08:00";
+      document.getElementById("edit-sgt-grid").value = item.gridCode || "";
+      document.getElementById("edit-sgt-zone").value = item.zone || ALL_INSPECTION_ZONES[0];
+      document.getElementById("edit-sgt-area-type").value = item.areaType || "Runway / Runway Strip";
+      document.getElementById("edit-sgt-species").value = item.species || "";
+      document.getElementById("edit-sgt-count").value = Number(item.count) || 1;
+      document.getElementById("edit-sgt-sms").value = item.smsIndex || "3B";
+      document.getElementById("edit-sgt-risk").value = item.riskLevel || SMS_RISK_MAPPING[item.smsIndex] || "Sedang";
+      document.getElementById("edit-sgt-response").value = item.responseMinutes !== "" && item.responseMinutes != null ? Number(item.responseMinutes) : 2;
+      document.getElementById("edit-sgt-behavior").value = item.behavior || "";
+      document.getElementById("edit-sgt-attractant").value = item.attractant || "";
+      document.getElementById("edit-sgt-mitigation").value = Array.isArray(item.mitigation) ? item.mitigation.join("; ") : (item.mitigation || "");
+      document.getElementById("edit-sgt-outcome").value = item.outcome || "";
+      document.getElementById("edit-sighting-modal").classList.remove("hidden");
+    }
+
+    function closeEditSightingModal() {
+      document.getElementById("edit-sighting-modal")?.classList.add("hidden");
+    }
+
+    async function handleEditSightingSubmit(event) {
+      event.preventDefault();
+      const id = document.getElementById("edit-sgt-id").value;
+      const idx = appState.sightings.findIndex((s) => s.id === id);
+      if (idx === -1) return;
+
+      const smsCode = document.getElementById("edit-sgt-sms").value.trim().toUpperCase();
+      const mitigationList = document.getElementById("edit-sgt-mitigation").value
+        .split(";")
+        .map((m) => m.trim())
+        .filter(Boolean);
+
+      const updated = {
+        ...appState.sightings[idx],
+        airport: document.getElementById("edit-sgt-airport").value,
+        date: document.getElementById("edit-sgt-date").value,
+        time: document.getElementById("edit-sgt-time").value,
+        gridCode: document.getElementById("edit-sgt-grid").value.trim().toUpperCase(),
+        zone: document.getElementById("edit-sgt-zone").value,
+        areaType: document.getElementById("edit-sgt-area-type").value,
+        species: document.getElementById("edit-sgt-species").value.trim(),
+        count: Number(document.getElementById("edit-sgt-count").value) || 1,
+        smsIndex: smsCode,
+        riskLevel: document.getElementById("edit-sgt-risk").value,
+        responseMinutes: Number(document.getElementById("edit-sgt-response").value) || 0,
+        behavior: document.getElementById("edit-sgt-behavior").value.trim(),
+        attractant: document.getElementById("edit-sgt-attractant").value.trim(),
+        mitigation: mitigationList,
+        outcome: document.getElementById("edit-sgt-outcome").value.trim()
+      };
+
+      appState.sightings[idx] = updated;
+      lastMutationTimestamp = Date.now();
+      saveState();
+      closeEditSightingModal();
+      renderAll();
+      showToast("Log Satwa Diperbarui", `${updated.id} berhasil diperbarui di Dashboard & Google Sheets.`, "success");
+      await syncRecordToGoogleSheets("DB_SIGHTING", updated);
+    }
+
+    function openDeleteSightingModal(sightingId) {
+      const item = appState.sightings.find((s) => s.id === sightingId);
+      if (!item) return;
+      pendingDeleteSightingId = sightingId;
+      document.getElementById("del-sgt-summary").innerHTML =
+        `Log satwa <strong>${escapeHtml(item.id)}</strong> (${escapeHtml(item.species)} — ${escapeHtml(item.count)} ekor, Grid <strong>${escapeHtml(item.gridCode || "-")}</strong>) akan dihapus permanen dari dashboard dan spreadsheet.`;
+      document.getElementById("delete-sighting-modal").classList.remove("hidden");
+    }
+
+    function closeDeleteSightingModal() {
+      pendingDeleteSightingId = null;
+      document.getElementById("delete-sighting-modal")?.classList.add("hidden");
+    }
+
+    async function confirmDeleteSighting() {
+      if (!pendingDeleteSightingId) return;
+      const targetId = pendingDeleteSightingId;
+      const targetItem = appState.sightings.find((s) => s.id === targetId);
+      appState.sightings = appState.sightings.filter((s) => s.id !== targetId);
+      lastMutationTimestamp = Date.now();
+      saveState();
+      closeDeleteSightingModal();
+      renderAll();
+      showToast("Log Satwa Dihapus", `${targetId} telah dihapus dari Dashboard & Google Sheets.`, "info");
+      await deleteRecordFromGoogleSheets("DB_SIGHTING", targetId, targetItem ? targetItem.airport : "");
     }
 
     function openEvidenceModal(type, id) {
@@ -3753,15 +4014,20 @@
       const list = getFilteredSightings().filter((s) => riskFilter === "ALL" || s.riskLevel === riskFilter);
 
       tbody.innerHTML = list.length
-        ? list.map((s) => `
+        ? list.map((s) => {
+            const cleanDate = normalizeSheetDateValue(s.date) || "-";
+            const cleanTime = normalizeSheetTimeValue(s.time) || "-";
+            const resolvedRisk = s.riskLevel || SMS_RISK_MAPPING[String(s.smsIndex || "").toUpperCase()] || "Sedang";
+            const respDisplay = s.responseMinutes !== "" && s.responseMinutes != null ? `${s.responseMinutes} mnt` : "-";
+            return `
             <tr class="hover:bg-slate-50">
               <td class="p-2.5">
                 <div class="font-mono font-bold text-navy-900">${escapeHtml(s.id)}</div>
-                <div class="text-slate-500">${escapeHtml(s.date)} • ${escapeHtml(s.time)}</div>
+                <div class="text-slate-500">${escapeHtml(cleanDate)} • ${escapeHtml(cleanTime)}</div>
               </td>
               <td class="p-2.5">
                 <div class="font-semibold">${escapeHtml(s.zone)}</div>
-                <div class="font-mono text-slate-500">Grid ${escapeHtml(s.gridCode)} (${escapeHtml(s.areaType)})</div>
+                <div class="font-mono text-slate-500">Grid ${escapeHtml(s.gridCode || "-")} (${escapeHtml(s.areaType || "-")})</div>
               </td>
               <td class="p-2.5">
                 <div class="font-bold text-slate-800">${escapeHtml(s.species)}</div>
@@ -3773,10 +4039,10 @@
               </td>
               <td class="p-2.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="font-mono font-bold">${escapeHtml(s.smsIndex)}</span>
-                  ${renderRiskBadge(s.riskLevel)}
+                  <span class="font-mono font-bold">${escapeHtml(s.smsIndex || "-")}</span>
+                  ${renderRiskBadge(resolvedRisk)}
                 </div>
-                <div class="text-slate-500 mt-0.5">Respons: ${escapeHtml(s.responseMinutes)} mnt</div>
+                <div class="text-slate-500 mt-0.5">Respons: ${escapeHtml(respDisplay)}</div>
               </td>
               <td class="p-2.5 max-w-xs text-slate-700">
                 ${escapeHtml(Array.isArray(s.mitigation) ? s.mitigation.join("; ") : s.mitigation)}
@@ -3786,9 +4052,20 @@
                 <button type="button" onclick="openEvidenceModal('sighting', '${escapeHtml(s.id)}')"
                         class="text-blue-600 hover:underline font-bold mt-0.5">Detail / Eviden</button>
               </td>
+              <td class="p-2.5 text-center whitespace-nowrap">
+                <button type="button" onclick="openEditSightingModal('${escapeHtml(s.id)}')"
+                        class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold mr-1">
+                  Edit
+                </button>
+                <button type="button" onclick="openDeleteSightingModal('${escapeHtml(s.id)}')"
+                        class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">
+                  Hapus
+                </button>
+              </td>
             </tr>
-          `).join("")
-        : `<tr><td colspan="7" class="p-5 text-center text-slate-400">Belum ada data log satwa.</td></tr>`;
+          `;
+          }).join("")
+        : `<tr><td colspan="8" class="p-5 text-center text-slate-400">Belum ada data log satwa.</td></tr>`;
     }
 
     function renderMonitoringTable() {
@@ -4116,6 +4393,8 @@
       const webAppUrl = appState.sheetsConfig.webAppUrl || DEFAULT_WEBAPP_URL;
       if (!webAppUrl) return;
       const targetAirport = airportCode || (String(id).split("-")[0]) || "UPG";
+      const statusText = document.getElementById("sync-status-text");
+      if (statusText) statusText.textContent = `Menghapus ${id} di WHMP_DB_${targetAirport}...`;
       try {
         await fetch(webAppUrl, {
           method: "POST",
@@ -4123,7 +4402,62 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "delete", airport: targetAirport, sheet: sheetName, id })
         });
+        if (statusText) statusText.textContent = `Terhapus di WHMP_DB_${targetAirport} (${new Date().toLocaleTimeString("id-ID")})`;
       } catch (_) {}
+    }
+
+    function normalizeSheetDateValue(val) {
+      if (val == null || val === "") return "";
+      const str = String(val).trim();
+      const gvizMatch = str.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/);
+      if (gvizMatch) {
+        const y = Number(gvizMatch[1]);
+        const m = String(Number(gvizMatch[2]) + 1).padStart(2, "0");
+        const d = String(Number(gvizMatch[3])).padStart(2, "0");
+        if (y <= 1900) return "";
+        return `${y}-${m}-${d}`;
+      }
+      return str;
+    }
+
+    function normalizeSheetTimeValue(val) {
+      if (val == null || val === "") return "";
+      const str = String(val).trim();
+      const gvizMatch = str.match(/^Date\(\d+,\d+,\d+,(\d+),(\d+)(?:,\d+)?\)$/);
+      if (gvizMatch) {
+        const hh = String(Number(gvizMatch[1])).padStart(2, "0");
+        const mm = String(Number(gvizMatch[2])).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+      return str;
+    }
+
+    function normalizePulledSheetRow(tabName, row) {
+      const clean = { ...row };
+      if (clean.date !== undefined) clean.date = normalizeSheetDateValue(clean.date);
+      if (clean.time !== undefined) clean.time = normalizeSheetTimeValue(clean.time);
+      if (clean.startTime !== undefined) clean.startTime = normalizeSheetTimeValue(clean.startTime);
+      if (clean.endTime !== undefined) clean.endTime = normalizeSheetTimeValue(clean.endTime);
+
+      if (tabName === "DB_SIGHTING") {
+        clean.count = Number(clean.count) || 1;
+        const smsUp = String(clean.smsIndex || "").trim().toUpperCase();
+        clean.smsIndex = smsUp;
+        if (!clean.riskLevel && smsUp) {
+          clean.riskLevel = SMS_RISK_MAPPING[smsUp] || "Sedang";
+        }
+        if (typeof clean.mitigation === "string") {
+          clean.mitigation = clean.mitigation.split(";").map((m) => m.trim()).filter(Boolean);
+        }
+      } else if (tabName === "DB_INSPEKSI") {
+        if (typeof clean.plannedZones === "string") {
+          clean.plannedZones = clean.plannedZones.split(";").map((z) => z.trim()).filter(Boolean);
+        }
+        if (typeof clean.actualZones === "string") {
+          clean.actualZones = clean.actualZones.split(";").map((z) => z.trim()).filter(Boolean);
+        }
+      }
+      return clean;
     }
 
     async function syncAllToGoogleSheets() {
@@ -4136,6 +4470,7 @@
     }
 
     async function pullFromGoogleSheets(notify = false) {
+      if (!notify && Date.now() - lastMutationTimestamp < 6000) return;
       const statusText = document.getElementById("sync-status-text");
       const activeAir = appState.filters.airport || "UPG";
       if (statusText) statusText.textContent = `Menarik data dari ${activeAir === "ALL" ? "Spreadsheet Utama" : "WHMP_DB_" + activeAir}...`;
@@ -4144,7 +4479,7 @@
 
       const fetchTab = async (tabName) => {
         const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
-        const res = await fetch(gvizUrl);
+        const res = await fetch(gvizUrl, { cache: "no-store" });
         const text = await res.text();
         const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
         const parsed = JSON.parse(jsonStr);
@@ -4154,22 +4489,22 @@
           (r.c || []).forEach((cell, i) => {
             if (cols[i]) obj[cols[i]] = cell && cell.v != null ? cell.v : "";
           });
-          return obj;
+          return normalizePulledSheetRow(tabName, obj);
         });
       };
 
       try {
         const [insRows, sgtRows, actRows, strRows] = await Promise.all([
-          fetchTab("DB_INSPEKSI").catch(() => []),
-          fetchTab("DB_SIGHTING").catch(() => []),
-          fetchTab("DB_TINDAKAN").catch(() => []),
-          fetchTab("DB_STRIKE_KP468").catch(() => [])
+          fetchTab("DB_INSPEKSI").catch(() => null),
+          fetchTab("DB_SIGHTING").catch(() => null),
+          fetchTab("DB_TINDAKAN").catch(() => null),
+          fetchTab("DB_STRIKE_KP468").catch(() => null)
         ]);
 
-        if (insRows.length && insRows[0].id) appState.inspections = insRows;
-        if (sgtRows.length && sgtRows[0].id) appState.sightings = sgtRows;
-        if (actRows.length && actRows[0].id) appState.actions = actRows;
-        if (strRows.length && strRows[0].id) appState.strikeReports = strRows;
+        if (Array.isArray(insRows) && (!insRows.length || insRows[0].id)) appState.inspections = insRows;
+        if (Array.isArray(sgtRows) && (!sgtRows.length || sgtRows[0].id)) appState.sightings = sgtRows;
+        if (Array.isArray(actRows) && (!actRows.length || actRows[0].id)) appState.actions = actRows;
+        if (Array.isArray(strRows) && (!strRows.length || strRows[0].id)) appState.strikeReports = strRows;
 
         saveState();
         renderAll();
@@ -4332,6 +4667,12 @@ function saveBase64ToDrive_(dataUrl, fileName) {
         ensureAirportSpreadsheet(appState.filters.airport, true);
       }
       pullFromGoogleSheets(false);
+
+      // Sinkronisasi dua arah otomatis: saat tab kembali aktif atau setiap 20 detik
+      window.addEventListener("focus", () => pullFromGoogleSheets(false));
+      setInterval(() => {
+        if (!document.hidden) pullFromGoogleSheets(false);
+      }, 20000);
     });
   </script>
 </body>

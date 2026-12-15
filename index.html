@@ -690,16 +690,21 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-extrabold text-navy-900">Peta Sebaran Geotag GPS Real-Time</h2>
-              <p class="text-[11px] text-slate-500">Plotting titik temuan satwa (biru/merah), tiket tindak lanjut (oranye), dan strike (ungu)</p>
+              <p class="text-[11px] text-slate-500">Plotting titik temuan satwa berisiko tinggi/kritis (merah), sedang/rendah (biru), dan tindak lanjut (oranye)</p>
             </div>
-            <button type="button" onclick="centerMapToSelectedAirport()"
-                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
-              🎯 Fokus Bandara
-            </button>
+            <div class="flex items-center gap-1.5">
+              <span id="map-highrisk-badge" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                0 Risiko Tinggi/Kritis
+              </span>
+              <button type="button" onclick="centerMapToSelectedAirport(true)"
+                      class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                🎯 Fokus Bandara
+              </button>
+            </div>
           </div>
           <div id="whmp-leaflet-map" class="w-full h-72 rounded-xl border border-slate-200 z-10"></div>
           <div class="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-slate-600">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Satwa Risiko Kritis/Tinggi</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-rose-200 inline-block"></span> Satwa Risiko Kritis/Tinggi</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Satwa Risiko Sedang/Rendah</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Tiket Tindak Lanjut</span>
           </div>
@@ -2005,11 +2010,11 @@
           <div class="grid grid-cols-2 gap-1.5">
             <div>
               <label for="edit-ins-start" class="block font-semibold text-slate-700 mb-1">Mulai</label>
-              <input type="time" id="edit-ins-start" class="w-full rounded-xl border border-slate-300 px-2 py-2" />
+              <input type="time" id="edit-ins-start" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
             </div>
             <div>
               <label for="edit-ins-end" class="block font-semibold text-slate-700 mb-1">Selesai</label>
-              <input type="time" id="edit-ins-end" class="w-full rounded-xl border border-slate-300 px-2 py-2" />
+              <input type="time" id="edit-ins-end" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
             </div>
           </div>
         </div>
@@ -2020,30 +2025,30 @@
             <input type="text" id="edit-ins-inspector" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
-            <label for="edit-ins-coordinator" class="block font-semibold text-slate-700 mb-1">Koordinator WHM *</label>
+            <label for="edit-ins-coordinator" class="block font-semibold text-slate-700 mb-1">Koordinator / Supervisor *</label>
             <input type="text" id="edit-ins-coordinator" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="edit-ins-weather" class="block font-semibold text-slate-700 mb-1">Kondisi Cuaca *</label>
-            <input type="text" id="edit-ins-weather" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <label for="edit-ins-weather" class="block font-semibold text-slate-700 mb-1">Kondisi Cuaca</label>
+            <input type="text" id="edit-ins-weather" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
-            <label for="edit-ins-visibility" class="block font-semibold text-slate-700 mb-1">Visibilitas *</label>
-            <input type="text" id="edit-ins-visibility" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <label for="edit-ins-visibility" class="block font-semibold text-slate-700 mb-1">Visibilitas</label>
+            <input type="text" id="edit-ins-visibility" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="edit-ins-planned" class="block font-semibold text-slate-700 mb-1">Zona Rencana (pisahkan dengan ";")</label>
-            <textarea id="edit-ins-planned" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            <input type="text" id="edit-ins-planned" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
           <div>
             <label for="edit-ins-actual" class="block font-semibold text-slate-700 mb-1">Zona Realisasi (pisahkan dengan ";")</label>
-            <textarea id="edit-ins-actual" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+            <input type="text" id="edit-ins-actual" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
           </div>
         </div>
 
@@ -2083,9 +2088,9 @@
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4 text-xs">
       <div>
         <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px] uppercase">Konfirmasi Penghapusan</span>
-        <h3 class="text-sm font-extrabold text-navy-900 mt-1.5">Hapus Riwayat Sesi Inspeksi Harian?</h3>
+        <h3 class="text-sm font-extrabold text-navy-900 mt-1.5">Hapus Riwayat Sesi Inspeksi?</h3>
         <p id="del-ins-summary" class="text-slate-600 mt-1 leading-relaxed">
-          Data akan dihapus dari dashboard dan otomatis dihapus pada database Google Spreadsheet.
+          Data sesi inspeksi akan dihapus dari dashboard dan Google Spreadsheet.
         </p>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -2101,48 +2106,44 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: TAMBAH BANDARA BARU (AUTO-CREATE SPREADSHEET)                  -->
+  <!-- MODAL: TAMBAH BANDARA BARU & AUTO-CREATE SPREADSHEET                  -->
   <!-- ===================================================================== -->
   <div id="add-airport-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
        onclick="if(event.target === this) closeAddAirportModal()">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 text-xs overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 text-xs">
       <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold">Tambah Bandara &amp; Buat Spreadsheet Drive</h3>
-          <p class="text-[11px] text-slate-300">Otomatis membuat database WHMP terpisah di Google Drive</p>
+          <h3 class="text-sm font-extrabold">Tambah Bandar Udara Baru</h3>
+          <p class="text-[11px] text-slate-300">Otomatis membuat file WHMP_DB_{KODE} di Google Drive</p>
         </div>
         <button type="button" onclick="closeAddAirportModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">✕</button>
       </div>
       <form onsubmit="handleAddAirportSubmit(event)" class="p-5 space-y-3">
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label for="new-air-code" class="block font-semibold text-slate-700 mb-1">Kode IATA *</label>
-            <input type="text" id="new-air-code" maxlength="4" required placeholder="DPS"
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono uppercase font-bold" />
-          </div>
-          <div class="col-span-2">
-            <label for="new-air-name" class="block font-semibold text-slate-700 mb-1">Nama Bandar Udara *</label>
-            <input type="text" id="new-air-name" required placeholder="I Gusti Ngurah Rai (DPS)"
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-          </div>
+        <div>
+          <label for="new-air-code" class="block font-semibold text-slate-700 mb-1">Kode IATA / ICAO Bandara *</label>
+          <input type="text" id="new-air-code" maxlength="4" required placeholder="Contoh: KNO atau BPN"
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono uppercase" />
+        </div>
+        <div>
+          <label for="new-air-name" class="block font-semibold text-slate-700 mb-1">Nama Bandar Udara *</label>
+          <input type="text" id="new-air-name" required placeholder="Contoh: Kualanamu International Airport"
+                 class="w-full rounded-xl border border-slate-300 px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="new-air-lat" class="block font-semibold text-slate-700 mb-1">Latitude Referensi *</label>
-            <input type="text" id="new-air-lat" required placeholder="-8.7482"
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
+            <input type="text" id="new-air-lat" required placeholder="-6.1256" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
           </div>
           <div>
             <label for="new-air-lng" class="block font-semibold text-slate-700 mb-1">Longitude Referensi *</label>
-            <input type="text" id="new-air-lng" required placeholder="115.1672"
-                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
+            <input type="text" id="new-air-lng" required placeholder="106.6559" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeAddAirportModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
             Batal
           </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow">
             Simpan &amp; Buat Spreadsheet
           </button>
         </div>
@@ -2151,71 +2152,290 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PENGATURAN SINKRONISASI GOOGLE SHEETS & APPS SCRIPT            -->
+  <!-- MODAL: PENGATURAN SINKRONISASI GOOGLE SHEETS & APPS SCRIPT (⚙ SYNC)   -->
   <!-- ===================================================================== -->
   <div id="sheets-config-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
        onclick="if(event.target === this) closeSheetsConfigModal()">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 text-xs">
       <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
         <div>
-          <h3 class="text-sm font-extrabold">Pengaturan Sinkronisasi Google Sheets &amp; Auto-Upload Drive</h3>
-          <p class="text-[11px] text-slate-300 mt-0.5">Pembacaan otomatis lintas perangkat via gviz/tq &bull; Pengaturan Web App cukup 1&times; saja</p>
+          <h3 class="text-sm font-extrabold">Pengaturan Sinkronisasi Google Sheets &amp; Drive</h3>
+          <p class="text-[11px] text-slate-300">Koneksi dua arah (Push &amp; Pull) antara Dashboard WHMP dan Spreadsheet Bandara</p>
         </div>
         <button type="button" onclick="closeSheetsConfigModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">
-          &#10005;
+          Tutup ✕
         </button>
       </div>
 
       <div class="p-5 space-y-4">
-        <div>
-          <label for="cfg-spreadsheet-url" class="block font-bold text-slate-700 mb-1">URL Google Spreadsheet Bandara Aktif</label>
-          <input type="url" id="cfg-spreadsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..."
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
-
-        <div>
-          <label for="cfg-webapp-url" class="block font-bold text-slate-700 mb-1">URL Google Apps Script Web App (/exec) &mdash; Untuk Simpan, Edit, Hapus &amp; Upload Drive</label>
-          <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="button" onclick="saveSheetsConfig()"
-                  class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow">
-            Simpan Konfigurasi
-          </button>
-          <button type="button" onclick="copyAppsScriptCode()"
-                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow">
-            Salin Skrip Apps Script (Code.gs)
-          </button>
-          <button type="button" onclick="syncAllToGoogleSheets()"
-                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow">
-            Kirim Semua Data ke Sheets
-          </button>
-        </div>
-
-        <div class="border-t border-slate-200 pt-3">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <h4 class="font-extrabold text-navy-900">Registri Database Spreadsheet per Bandara (Google Drive)</h4>
-              <p class="text-[11px] text-slate-500">Setiap bandara memiliki file <span class="font-mono font-bold">WHMP_DB_[KODE]</span> terpisah otomatis di folder <span class="font-mono">WHMP_MASTER_DATABASE</span></p>
-            </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+          <div>
+            <label for="cfg-spreadsheet-url" class="block font-bold text-slate-700 mb-1">
+              URL Google Spreadsheet Bandara Aktif
+            </label>
+            <input type="url" id="cfg-spreadsheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit"
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]" />
           </div>
-          <div id="airport-sheets-registry-list" class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-200 bg-slate-50"></div>
+          <div>
+            <label for="cfg-webapp-url" class="block font-bold text-slate-700 mb-1">
+              URL Web App Google Apps Script (Code.gs)
+            </label>
+            <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
+                   class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-[11px]" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="saveSheetsConfig()"
+                    class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow">
+              Simpan Konfigurasi
+            </button>
+            <button type="button" onclick="pullFromGoogleSheets(true)"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+              ↻ Tarik Data Sheets
+            </button>
+            <button type="button" onclick="syncAllToGoogleSheets()"
+                    class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">
+              ↑ Kirim Semua Data Lokal
+            </button>
+            <button type="button" onclick="copyAppsScriptCode()"
+                    class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold">
+              📋 Salin Skrip Code.gs
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-extrabold text-navy-900">Registri Database Spreadsheet per Bandara</h4>
+            <span class="text-[11px] text-slate-500">Otomatis dibuat di folder WHMP_MASTER_DATABASE</span>
+          </div>
+          <div id="airport-sheets-registry-list"
+               class="rounded-xl border border-slate-200 divide-y divide-slate-200 max-h-56 overflow-y-auto bg-white"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
   <!-- ===================================================================== -->
   <script>
-    if (window.Chart && window.ChartDataLabels) {
-      Chart.register(ChartDataLabels);
+    function parseSingleCoordinate(rawVal) {
+      if (rawVal == null) return NaN;
+      const cleaned = String(rawVal)
+        .trim()
+        .replace(/°/g, "")
+        .replace(/,/g, ".");
+      if (!cleaned) return NaN;
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function normalizeRiskLevelLabel(rawRisk, smsIndex = "") {
+      const val = String(rawRisk || "").trim().toLowerCase();
+      if (val.includes("kritis") || val.includes("critical") || val.includes("unacceptable")) return "Kritis";
+      if (val.includes("tinggi") || val.includes("high")) return "Tinggi";
+      if (val.includes("sedang") || val.includes("moderate") || val.includes("medium")) return "Sedang";
+      if (val.includes("rendah") || val.includes("low") || val.includes("acceptable")) return "Rendah";
+      const smsUp = String(smsIndex || "").trim().toUpperCase();
+      return SMS_RISK_MAPPING[smsUp] || "Sedang";
+    }
+
+    function isHighRiskSighting(item) {
+      const normalized = normalizeRiskLevelLabel(item && item.riskLevel, item && item.smsIndex);
+      return normalized === "Kritis" || normalized === "Tinggi";
+    }
+
+    function resolveItemCoordinates(item) {
+      let la = parseSingleCoordinate(item.lat ?? item.latitude ?? item.Lat ?? item.LAT);
+      let ln = parseSingleCoordinate(item.lng ?? item.lon ?? item.longitude ?? item.Lng ?? item.LNG);
+
+      // Dukungan jika koordinat digabung dalam satu kolom (mis. "-5.0616, 119.5540")
+      if ((isNaN(la) || isNaN(ln)) && (item.gps || item.koordinat || item.coordinates)) {
+        const combo = String(item.gps || item.koordinat || item.coordinates).trim();
+        const parts = combo.split(/[;\s]+|,(?=\s*-?\d)/).map((p) => parseSingleCoordinate(p)).filter((n) => !isNaN(n));
+        if (parts.length >= 2) {
+          la = parts[0];
+          ln = parts[1];
+        }
+      }
+
+      const isValidRange = !isNaN(la) && !isNaN(ln) &&
+        Math.abs(la) <= 90 && Math.abs(ln) <= 180 &&
+        !(Math.abs(la) < 0.0001 && Math.abs(ln) < 0.0001);
+
+      if (isValidRange) {
+        return { lat: la, lng: ln, isEstimated: false };
+      }
+
+      // Fallback deterministik berdasarkan titik referensi bandara & kode Grid (A1-H16)
+      const airCode = item.airport && AIRPORT_COORDS[item.airport]
+        ? item.airport
+        : (appState.filters.airport !== "ALL" && AIRPORT_COORDS[appState.filters.airport] ? appState.filters.airport : "UPG");
+      const ref = AIRPORT_COORDS[airCode] || AIRPORT_COORDS.UPG;
+      const baseLat = parseSingleCoordinate(ref.lat) || -5.0616;
+      const baseLng = parseSingleCoordinate(ref.lng) || 119.5540;
+
+      const grid = String(item.gridCode || "").trim().toUpperCase();
+      const gridMatch = grid.match(/^([A-H])(\d{1,2})$/);
+      if (gridMatch) {
+        const rowIdx = gridMatch[1].charCodeAt(0) - 65; // 0..7
+        const colIdx = Math.max(1, Math.min(16, Number(gridMatch[2]))) - 1; // 0..15
+        const latOffset = (3.5 - rowIdx) * 0.0016;
+        const lngOffset = (colIdx - 7.5) * 0.0016;
+        return {
+          lat: Number((baseLat + latOffset).toFixed(6)),
+          lng: Number((baseLng + lngOffset).toFixed(6)),
+          isEstimated: true
+        };
+      }
+
+      return { lat: baseLat, lng: baseLng, isEstimated: true };
+    }
+
+    function renderInteractiveMap() {
+      const mapEl = document.getElementById("whmp-leaflet-map");
+      if (!mapEl || !window.L) return;
+
+      const air = appState.filters.airport !== "ALL" ? appState.filters.airport : "UPG";
+      const ref = AIRPORT_COORDS[air] || AIRPORT_COORDS.UPG;
+
+      if (!whmpLeafletMap) {
+        whmpLeafletMap = L.map("whmp-leaflet-map").setView([parseSingleCoordinate(ref.lat), parseSingleCoordinate(ref.lng)], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(whmpLeafletMap);
+        whmpMarkersLayer = L.layerGroup().addTo(whmpLeafletMap);
+      }
+
+      whmpMarkersLayer.clearLayers();
+      const plottedBounds = [];
+
+      const addPin = (coords, styleOpts, popupHtml, bringFront = false) => {
+        if (!coords || isNaN(coords.lat) || isNaN(coords.lng)) return;
+        const marker = L.circleMarker([coords.lat, coords.lng], styleOpts)
+          .bindPopup(popupHtml)
+          .addTo(whmpMarkersLayer);
+        if (bringFront && typeof marker.bringToFront === "function") {
+          marker.bringToFront();
+        }
+        plottedBounds.push([coords.lat, coords.lng]);
+      };
+
+      const sightings = getFilteredSightings();
+      const lowMedSightings = [];
+      const highCritSightings = [];
+
+      sightings.forEach((s) => {
+        if (isHighRiskSighting(s)) highCritSightings.push(s);
+        else lowMedSightings.push(s);
+      });
+
+      const highBadge = document.getElementById("map-highrisk-badge");
+      if (highBadge) {
+        highBadge.textContent = `${highCritSightings.length} Risiko Tinggi/Kritis`;
+      }
+
+      // 1. Gambar Tiket Tindak Lanjut (Oranye) di lapisan dasar
+      getFilteredActions().forEach((a) => {
+        const coords = resolveItemCoordinates(a);
+        const estNote = coords.isEstimated ? `<br/><span class="text-[10px] text-slate-500">(Estimasi Grid ${escapeHtml(a.gridCode || "-")})</span>` : "";
+        addPin(
+          coords,
+          {
+            radius: 7,
+            fillColor: "#f59e0b",
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.88
+          },
+          `<strong>${escapeHtml(a.id)}</strong><br/>${escapeHtml(a.location)} (Grid ${escapeHtml(a.gridCode || "-")})<br/>Status: ${escapeHtml(a.status)}${estNote}`
+        );
+      });
+
+      // 2. Gambar Satwa Risiko Sedang/Rendah (Biru)
+      lowMedSightings.forEach((s) => {
+        const coords = resolveItemCoordinates(s);
+        const riskLabel = normalizeRiskLevelLabel(s.riskLevel, s.smsIndex);
+        const estNote = coords.isEstimated ? `<br/><span class="text-[10px] text-slate-500">(Estimasi Grid ${escapeHtml(s.gridCode || "-")})</span>` : "";
+        addPin(
+          coords,
+          {
+            radius: 8,
+            fillColor: "#2563eb",
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.9
+          },
+          `<strong>${escapeHtml(s.id)}</strong><br/>${escapeHtml(s.species)} (${escapeHtml(s.count)} ekor)<br/>Grid: ${escapeHtml(s.gridCode || "-")} • Risiko: <strong>${escapeHtml(riskLabel)}</strong>${estNote}`
+        );
+      });
+
+      // 3. Gambar Satwa Risiko Kritis/Tinggi (Merah) paling atas agar tidak tertutup
+      highCritSightings.forEach((s) => {
+        const coords = resolveItemCoordinates(s);
+        const riskLabel = normalizeRiskLevelLabel(s.riskLevel, s.smsIndex);
+        const estNote = coords.isEstimated ? `<br/><span class="text-[10px] text-rose-700 font-semibold">(Koordinat Estimasi Grid ${escapeHtml(s.gridCode || "-")})</span>` : "";
+        // Halo luar untuk penekanan visual risiko tinggi/kritis
+        addPin(
+          coords,
+          {
+            radius: 15,
+            fillColor: "#e11d48",
+            color: "#fb7185",
+            weight: 1.5,
+            opacity: 0.75,
+            fillOpacity: 0.24
+          },
+          `<strong>⚠️ ${escapeHtml(s.id)} (${escapeHtml(riskLabel)})</strong><br/>${escapeHtml(s.species)} (${escapeHtml(s.count)} ekor)<br/>Zona: ${escapeHtml(s.zone || "-")} • Grid: ${escapeHtml(s.gridCode || "-")}${estNote}`,
+          true
+        );
+        addPin(
+          coords,
+          {
+            radius: 9,
+            fillColor: "#e11d48",
+            color: "#ffffff",
+            weight: 2.5,
+            opacity: 1,
+            fillOpacity: 0.98
+          },
+          `<strong>⚠️ ${escapeHtml(s.id)} (${escapeHtml(riskLabel)})</strong><br/>${escapeHtml(s.species)} (${escapeHtml(s.count)} ekor)<br/>Zona: ${escapeHtml(s.zone || "-")} • Grid: ${escapeHtml(s.gridCode || "-")}${estNote}`,
+          true
+        );
+      });
+
+      if (plottedBounds.length > 0 && appState.filters.airport !== "ALL") {
+        const bounds = L.latLngBounds(plottedBounds);
+        whmpLeafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+      }
+    }
+
+    function centerMapToSelectedAirport(fitMarkers = false) {
+      if (!whmpLeafletMap) return;
+      whmpLeafletMap.invalidateSize();
+      if (fitMarkers) {
+        const points = [
+          ...getFilteredSightings().map((s) => resolveItemCoordinates(s)),
+          ...getFilteredActions().map((a) => resolveItemCoordinates(a))
+        ].filter((c) => !isNaN(c.lat) && !isNaN(c.lng));
+        if (points.length > 0) {
+          const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng]));
+          whmpLeafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+          return;
+        }
+      }
+      const air = appState.filters.airport !== "ALL" ? appState.filters.airport : "UPG";
+      const ref = AIRPORT_COORDS[air] || AIRPORT_COORDS.UPG;
+      whmpLeafletMap.setView([parseSingleCoordinate(ref.lat), parseSingleCoordinate(ref.lng)], 14);
     }
 
     const STORAGE_KEY = "whmp_command_center_state_v4";
@@ -4076,65 +4296,6 @@
       });
     }
 
-    function renderInteractiveMap() {
-      const mapEl = document.getElementById("whmp-leaflet-map");
-      if (!mapEl || !window.L) return;
-
-      const air = appState.filters.airport !== "ALL" ? appState.filters.airport : "UPG";
-      const ref = AIRPORT_COORDS[air] || AIRPORT_COORDS.UPG;
-
-      if (!whmpLeafletMap) {
-        whmpLeafletMap = L.map("whmp-leaflet-map").setView([Number(ref.lat), Number(ref.lng)], 14);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap"
-        }).addTo(whmpLeafletMap);
-        whmpMarkersLayer = L.layerGroup().addTo(whmpLeafletMap);
-      }
-
-      whmpMarkersLayer.clearLayers();
-
-      const addPin = (lat, lng, color, popupHtml) => {
-        const la = Number(lat);
-        const ln = Number(lng);
-        if (isNaN(la) || isNaN(ln)) return;
-        L.circleMarker([la, ln], {
-          radius: 8,
-          fillColor: color,
-          color: "#ffffff",
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.9
-        }).bindPopup(popupHtml).addTo(whmpMarkersLayer);
-      };
-
-      getFilteredSightings().forEach((s) => {
-        const isHigh = s.riskLevel === "Kritis" || s.riskLevel === "Tinggi";
-        addPin(
-          s.lat,
-          s.lng,
-          isHigh ? "#e11d48" : "#2563eb",
-          `<strong>${escapeHtml(s.id)}</strong><br/>${escapeHtml(s.species)} (${s.count} ekor)<br/>Grid: ${escapeHtml(s.gridCode)} • Risiko: ${escapeHtml(s.riskLevel)}`
-        );
-      });
-
-      getFilteredActions().forEach((a) => {
-        addPin(
-          a.lat,
-          a.lng,
-          "#f59e0b",
-          `<strong>${escapeHtml(a.id)}</strong><br/>${escapeHtml(a.location)} (Grid ${escapeHtml(a.gridCode)})<br/>Status: ${escapeHtml(a.status)}`
-        );
-      });
-    }
-
-    function centerMapToSelectedAirport() {
-      if (!whmpLeafletMap) return;
-      const air = appState.filters.airport !== "ALL" ? appState.filters.airport : "UPG";
-      const ref = AIRPORT_COORDS[air] || AIRPORT_COORDS.UPG;
-      whmpLeafletMap.setView([Number(ref.lat), Number(ref.lng)], 14);
-    }
-
     function renderAerodromeGridHeatmap() {
       const container = document.getElementById("aerodrome-grid-heatmap");
       const badge = document.getElementById("grid-hotspot-badge");
@@ -5298,13 +5459,17 @@
       if (clean.startTime !== undefined) clean.startTime = normalizeSheetTimeValue(clean.startTime);
       if (clean.endTime !== undefined) clean.endTime = normalizeSheetTimeValue(clean.endTime);
 
+      // Normalisasi koordinat GPS (termasuk desimal koma dari Google Sheets)
+      const parsedLat = parseSingleCoordinate(clean.lat ?? clean.latitude ?? clean.Lat ?? clean.LAT);
+      const parsedLng = parseSingleCoordinate(clean.lng ?? clean.lon ?? clean.longitude ?? clean.Lng ?? clean.LNG);
+      if (!isNaN(parsedLat)) clean.lat = String(parsedLat);
+      if (!isNaN(parsedLng)) clean.lng = String(parsedLng);
+
       if (tabName === "DB_SIGHTING") {
         clean.count = Number(clean.count) || 1;
         const smsUp = String(clean.smsIndex || "").trim().toUpperCase();
         clean.smsIndex = smsUp;
-        if (!clean.riskLevel && smsUp) {
-          clean.riskLevel = SMS_RISK_MAPPING[smsUp] || "Sedang";
-        }
+        clean.riskLevel = normalizeRiskLevelLabel(clean.riskLevel, smsUp);
         if (typeof clean.mitigation === "string") {
           clean.mitigation = clean.mitigation.split(";").map((m) => m.trim()).filter(Boolean);
         }

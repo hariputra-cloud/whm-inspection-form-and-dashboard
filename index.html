@@ -40,21 +40,359 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
   <style>
+    :root,
+    [data-theme="white-clean"] {
+      --bg-app: #f8fafc;
+      --bg-pattern: radial-gradient(at 0% 0%, rgba(15, 23, 42, 0.025) 0px, transparent 50%),
+                    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%);
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-surface-hover: #f1f5f9;
+      --bg-input: #ffffff;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-heading: #0f172a;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --accent-primary: #0f172a;
+      --accent-gradient: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+      --accent-shadow: rgba(15, 23, 42, 0.18);
+      --accent-soft-bg: #f1f5f9;
+      --accent-soft-text: #0f172a;
+      --table-head: #0f172a;
+      --shape-card: 16px;
+      --shape-control: 11px;
+      --shape-icon: 12px;
+      --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --card-backdrop: none;
+    }
+
+    [data-theme="dark-clean"] {
+      --bg-app: #09090b;
+      --bg-pattern: radial-gradient(at 15% 0%, rgba(56, 189, 248, 0.07) 0px, transparent 45%),
+                    radial-gradient(at 85% 0%, rgba(99, 102, 241, 0.07) 0px, transparent 45%);
+      --bg-header: rgba(18, 18, 22, 0.92);
+      --bg-surface: #131317;
+      --bg-surface-alt: #1b1b21;
+      --bg-surface-hover: #24242c;
+      --bg-input: #18181d;
+      --border-color: #27272f;
+      --border-strong: #383842;
+      --text-heading: #fafafa;
+      --text-primary: #e4e4e7;
+      --text-secondary: #a1a1aa;
+      --accent-primary: #38bdf8;
+      --accent-gradient: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      --accent-shadow: rgba(2, 132, 199, 0.35);
+      --accent-soft-bg: rgba(56, 189, 248, 0.14);
+      --accent-soft-text: #7dd3fc;
+      --table-head: #1e1e26;
+      --shape-card: 14px;
+      --shape-control: 10px;
+      --shape-icon: 11px;
+      --card-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
+      --card-backdrop: none;
+    }
+
+    [data-theme="injourney-sky"] {
+      --bg-app: #eff5fb;
+      --bg-pattern: radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.08) 0px, transparent 50%),
+                    radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.08) 0px, transparent 50%);
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f2f8fd;
+      --bg-surface-hover: #e5f1fb;
+      --bg-input: #ffffff;
+      --border-color: #d6e6f5;
+      --border-strong: #b6d4ee;
+      --text-heading: #0b2545;
+      --text-primary: #16324f;
+      --text-secondary: #526d88;
+      --accent-primary: #0284c7;
+      --accent-gradient: linear-gradient(135deg, #0b2545 0%, #0284c7 55%, #0d9488 100%);
+      --accent-shadow: rgba(2, 132, 199, 0.28);
+      --accent-soft-bg: #e0f2fe;
+      --accent-soft-text: #0369a1;
+      --table-head: #0b2545;
+      --shape-card: 20px;
+      --shape-control: 13px;
+      --shape-icon: 15px;
+      --card-shadow: 0 4px 16px -4px rgba(11, 37, 69, 0.08);
+      --card-backdrop: none;
+    }
+
+    [data-theme="midnight-glass"] {
+      --bg-app: #060d1f;
+      --bg-pattern: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.16) 0px, transparent 52%),
+                    radial-gradient(at 100% 10%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
+      --bg-header: rgba(10, 21, 46, 0.84);
+      --bg-surface: rgba(15, 29, 58, 0.86);
+      --bg-surface-alt: rgba(23, 42, 82, 0.72);
+      --bg-surface-hover: rgba(30, 55, 105, 0.82);
+      --bg-input: rgba(11, 22, 48, 0.9);
+      --border-color: rgba(56, 189, 248, 0.2);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --text-heading: #f0f9ff;
+      --text-primary: #dbeafe;
+      --text-secondary: #93c5fd;
+      --accent-primary: #0ea5e9;
+      --accent-gradient: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      --accent-shadow: rgba(6, 182, 212, 0.35);
+      --accent-soft-bg: rgba(14, 165, 233, 0.18);
+      --accent-soft-text: #7dd3fc;
+      --table-head: #0c1e42;
+      --shape-card: 22px;
+      --shape-control: 14px;
+      --shape-icon: 16px;
+      --card-shadow: 0 12px 32px -6px rgba(2, 6, 23, 0.65);
+      --card-backdrop: blur(14px);
+    }
+
+    [data-theme="nordic-slate"] {
+      --bg-app: #e9eef4;
+      --bg-pattern: radial-gradient(at 20% 0%, rgba(51, 65, 85, 0.05) 0px, transparent 50%);
+      --bg-header: rgba(248, 250, 252, 0.95);
+      --bg-surface: #fcfdfe;
+      --bg-surface-alt: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-input: #ffffff;
+      --border-color: #d5dee8;
+      --border-strong: #b8c6d6;
+      --text-heading: #1e293b;
+      --text-primary: #334155;
+      --text-secondary: #64748b;
+      --accent-primary: #1e3a5f;
+      --accent-gradient: linear-gradient(135deg, #1e3a5f 0%, #3b5998 100%);
+      --accent-shadow: rgba(30, 58, 95, 0.22);
+      --accent-soft-bg: #e2e8f0;
+      --accent-soft-text: #1e3a5f;
+      --table-head: #1e3a5f;
+      --shape-card: 18px;
+      --shape-control: 12px;
+      --shape-icon: 14px;
+      --card-shadow: 0 2px 10px -2px rgba(30, 41, 59, 0.07);
+      --card-backdrop: none;
+    }
+
+    [data-theme="emerald-ops"] {
+      --bg-app: #eff6f3;
+      --bg-pattern: radial-gradient(at 0% 0%, rgba(5, 150, 105, 0.07) 0px, transparent 50%),
+                    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f3faf7;
+      --bg-surface-hover: #e3f4ec;
+      --bg-input: #ffffff;
+      --border-color: #cfe5dc;
+      --border-strong: #a7d1c0;
+      --text-heading: #064e3b;
+      --text-primary: #134e4a;
+      --text-secondary: #4b7268;
+      --accent-primary: #059669;
+      --accent-gradient: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      --accent-shadow: rgba(5, 150, 105, 0.26);
+      --accent-soft-bg: #d1fae5;
+      --accent-soft-text: #065f46;
+      --table-head: #064e3b;
+      --shape-card: 12px;
+      --shape-control: 9px;
+      --shape-icon: 10px;
+      --card-shadow: 0 3px 12px -3px rgba(6, 78, 59, 0.08);
+      --card-backdrop: none;
+    }
+
+    [data-theme="warm-ivory"] {
+      --bg-app: #f6f3ed;
+      --bg-pattern: radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.06) 0px, transparent 50%),
+                    radial-gradient(at 100% 0%, rgba(120, 53, 15, 0.04) 0px, transparent 50%);
+      --bg-header: rgba(255, 253, 249, 0.96);
+      --bg-surface: #fffefb;
+      --bg-surface-alt: #f8f5ee;
+      --bg-surface-hover: #efe9dc;
+      --bg-input: #ffffff;
+      --border-color: #e5dec9;
+      --border-strong: #d1c6ab;
+      --text-heading: #1c1917;
+      --text-primary: #292524;
+      --text-secondary: #78716c;
+      --accent-primary: #b45309;
+      --accent-gradient: linear-gradient(135deg, #292524 0%, #b45309 100%);
+      --accent-shadow: rgba(180, 83, 9, 0.24);
+      --accent-soft-bg: #fef3c7;
+      --accent-soft-text: #92400e;
+      --table-head: #292524;
+      --shape-card: 18px;
+      --shape-control: 12px;
+      --shape-icon: 14px;
+      --card-shadow: 0 3px 14px -3px rgba(41, 37, 36, 0.07);
+      --card-backdrop: none;
+    }
+
     body {
       font-family: "Inter", system-ui, sans-serif;
+      background-color: var(--bg-app);
+      background-image: var(--bg-pattern);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.2s ease;
     }
+
+    header.app-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-color);
+    }
+
+    /* Adaptive Theme Surface & Shape Mapping */
+    main .bg-white,
+    #evidence-modal .bg-white,
+    #metric-drilldown-modal .bg-white,
+    #edit-action-modal .bg-white,
+    #delete-action-modal .bg-white,
+    #edit-sighting-modal .bg-white,
+    #delete-sighting-modal .bg-white,
+    #edit-inspection-modal .bg-white,
+    #delete-inspection-modal .bg-white,
+    #add-airport-modal .bg-white,
+    #sheets-config-modal .bg-white,
+    #camera-modal .bg-white {
+      background-color: var(--bg-surface) !important;
+      backdrop-filter: var(--card-backdrop);
+      border-radius: var(--shape-card) !important;
+      box-shadow: var(--card-shadow);
+    }
+
+    main .bg-slate-50,
+    header .bg-slate-50,
+    #metric-drilldown-modal .bg-slate-50,
+    #evidence-modal .bg-slate-50,
+    #sheets-config-modal .bg-slate-50 {
+      background-color: var(--bg-surface-alt) !important;
+    }
+
+    main .hover\:bg-slate-50:hover,
+    main .bg-slate-100,
+    header .bg-slate-100 {
+      background-color: var(--bg-surface-hover) !important;
+    }
+
+    main .border-slate-200,
+    main .border-slate-200\/90,
+    main .border-slate-300,
+    header .border-slate-200,
+    header .border-slate-200\/90,
+    main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-color) !important;
+    }
+
+    main .text-navy-900,
+    header .text-navy-900,
+    #sheets-config-modal .text-navy-900,
+    #delete-action-modal .text-navy-900,
+    #delete-sighting-modal .text-navy-900,
+    #delete-inspection-modal .text-navy-900 {
+      color: var(--text-heading) !important;
+    }
+
+    main .text-slate-800,
+    main .text-slate-700,
+    header .text-slate-800,
+    header .text-slate-700,
+    #metric-drilldown-modal .text-slate-800,
+    #metric-drilldown-modal .text-slate-700,
+    #sheets-config-modal .text-slate-700 {
+      color: var(--text-primary) !important;
+    }
+
+    main .text-slate-600,
+    main .text-slate-500,
+    main .text-slate-400,
+    header .text-slate-500,
+    #metric-drilldown-modal .text-slate-600,
+    #metric-drilldown-modal .text-slate-500 {
+      color: var(--text-secondary) !important;
+    }
+
+    main input:not([type="checkbox"]):not([type="radio"]),
+    main select,
+    main textarea,
+    header select,
+    #edit-action-modal input,
+    #edit-action-modal select,
+    #edit-action-modal textarea,
+    #edit-sighting-modal input,
+    #edit-sighting-modal select,
+    #edit-sighting-modal textarea,
+    #edit-inspection-modal input,
+    #edit-inspection-modal select,
+    #edit-inspection-modal textarea,
+    #add-airport-modal input,
+    #sheets-config-modal input {
+      background-color: var(--bg-input) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-strong) !important;
+      border-radius: var(--shape-control) !important;
+    }
+
+    main thead.bg-navy-900,
+    main .bg-navy-900,
+    header .bg-navy-900,
+    #evidence-modal .bg-navy-900,
+    #metric-drilldown-modal .bg-navy-900,
+    #edit-action-modal .bg-navy-900,
+    #edit-sighting-modal .bg-navy-900,
+    #edit-inspection-modal .bg-navy-900,
+    #add-airport-modal .bg-navy-900,
+    #sheets-config-modal .bg-navy-900,
+    #camera-modal .bg-navy-900 {
+      background-color: var(--table-head) !important;
+    }
+
+    .brand-emblem {
+      background: var(--accent-gradient);
+      border-radius: var(--shape-icon);
+      box-shadow: 0 6px 16px -3px var(--accent-shadow);
+    }
+
+    .unit-badge {
+      background-color: var(--accent-soft-bg);
+      color: var(--accent-soft-text);
+      border-color: var(--border-color);
+      border-radius: var(--shape-control);
+    }
+
+    .kpi-icon-box {
+      background-color: var(--accent-soft-bg);
+      color: var(--accent-soft-text);
+      border-radius: var(--shape-icon);
+    }
+
+    .tab-btn {
+      border-radius: var(--shape-control) !important;
+    }
+
     .tab-btn-active {
-      background-color: #0f2544;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 37, 68, 0.25);
+      background: var(--accent-gradient);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px -2px var(--accent-shadow);
+      border: 1px solid transparent;
     }
     .tab-btn-inactive {
-      background-color: #ffffff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
+      background-color: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
     }
     .tab-btn-inactive:hover {
-      background-color: #f1f5f9;
+      background-color: var(--bg-surface-hover);
+      color: var(--text-heading);
+      border-color: var(--border-strong);
+    }
+    .kpi-card {
+      border-radius: var(--shape-card) !important;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -6px var(--accent-shadow);
     }
     .grid-cols-17 {
       grid-template-columns: repeat(17, minmax(0, 1fr));
@@ -65,23 +403,24 @@
       }
       body {
         background: #ffffff !important;
+        color: #0f172a !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+<body class="min-h-screen antialiased">
 
   <!-- ===================================================================== -->
   <!-- TOP LIVE SYNC BAR                                                     -->
   <!-- ===================================================================== -->
-  <div class="no-print bg-navy-950 text-slate-200 text-xs px-4 py-2 border-b border-slate-800">
+  <div class="no-print bg-navy-950 text-slate-200 text-xs px-4 py-2 border-b border-slate-800/90">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="sync-status-text" class="font-medium">Live Sync Google Sheets Siap</span>
+        <span id="sync-status-text" class="font-medium tracking-tight">Live Sync Google Sheets Siap</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="active-sheet-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-mono font-bold">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <span id="active-sheet-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-amber-300 font-mono font-bold">
           DB: WHMP_DB_UPG
         </span>
         <button type="button" onclick="pullFromGoogleSheets(true)"
@@ -89,7 +428,7 @@
           ↻ Tarik Data Sheets
         </button>
         <a id="open-sheets-link"
-           href="https://docs.google.com/spreadsheets/d/1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM/edit?usp=sharing"
+           href="https://docs.google.com/spreadsheets/d/1T2JV3u9pqZQvr5r3VFtyOtSG2ImHps9wgMf1zzmWY6Y/edit?usp=sharing"
            target="_blank" rel="noopener"
            class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold transition">
           Buka Google Sheets ↗
@@ -113,36 +452,66 @@
   <!-- ===================================================================== -->
   <!-- HEADER & GLOBAL FILTER BAR                                            -->
   <!-- ===================================================================== -->
-  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center font-extrabold text-sm shadow">
-          WHMP
+  <header class="app-header no-print backdrop-blur-md border-b sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 pt-3.5 pb-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="brand-emblem w-12 h-12 text-white flex items-center justify-center shrink-0 ring-2 ring-white/40">
+          <!-- Modern Aviation Safety Shield & Radar SVG Icon -->
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.75l7.5 3.1v5.65c0 4.95-3.2 9.35-7.5 10.75-4.3-1.4-7.5-5.8-7.5-10.75V5.85L12 2.75z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 13.25l3.5-3.5 3.5 3.5M12 9.75v6.5"/>
+            <circle cx="12" cy="7.25" r="1" fill="currentColor" stroke="none"/>
+          </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-navy-900 leading-tight">
+          <h1 class="text-base sm:text-lg font-extrabold text-navy-900 tracking-tight leading-tight">
             WHMP Command Center &amp; Dashboard Interaktif
           </h1>
-          <p class="text-[11px] text-slate-500">
-            Wildlife Hazard Management Program • Real-Time Monitoring, Geotagging &amp; SMS Risk Control (PM 2 Tahun 2026)
+          <div class="flex flex-wrap items-center gap-1.5 mt-1">
+            <span class="unit-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[11px] font-bold tracking-tight">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+              </svg>
+              Airport Safety Standardization - PT Angkasa Pura Indonesia (Persero)
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Wildlife Hazard Management Program • Real-Time Airside Monitoring, Geotagging &amp; SMS Risk Control
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <div class="flex items-center gap-1.5">
+        <!-- 7-Theme Visual Selector -->
+        <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200" title="Pilih Tema Tampilan Dashboard">
+          <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+          </svg>
+          <select id="theme-selector" aria-label="Pilihan Tema Tampilan" onchange="setAppTheme(this.value)"
+                  class="bg-transparent border-0 py-1 pr-1 font-bold text-slate-800 focus:ring-0 focus:outline-none cursor-pointer">
+            <option value="white-clean">1. White Clean (Minimalist)</option>
+            <option value="dark-clean">2. Dark Clean (Charcoal Pro)</option>
+            <option value="injourney-sky">3. InJourney Aviation (Sky &amp; Teal)</option>
+            <option value="midnight-glass">4. Midnight Glass (Dark Frosted)</option>
+            <option value="nordic-slate">5. Nordic Slate (Cool Gray)</option>
+            <option value="emerald-ops">6. Emerald Airside (Safety Green)</option>
+            <option value="warm-ivory">7. Warm Ivory (Executive Sand)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200">
           <select id="global-airport-filter" onchange="handleGlobalFilterChange()"
-                  class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
             <option value="ALL">Semua Bandara (34 Bandara)</option>
           </select>
           <button type="button" onclick="openAddAirportModal()" title="Tambah Bandara Baru & Buat Spreadsheet Otomatis"
-                  class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow-sm transition whitespace-nowrap">
+                  class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-bold shadow-xs transition whitespace-nowrap">
             + Bandara
           </button>
         </div>
 
         <select id="global-zone-filter" onchange="handleGlobalFilterChange()"
-                class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
           <option value="ALL">Semua Zonasi Risiko</option>
           <option value="Zona Merah (Runway & Taxiway)">Zona Merah (Runway &amp; Taxiway)</option>
           <option value="Zona Oranye (Apron & Stand)">Zona Oranye (Apron &amp; Stand)</option>
@@ -154,23 +523,32 @@
 
     <!-- Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 pb-3">
-      <div class="flex flex-wrap gap-2 text-xs font-bold">
-        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-active">
+      <nav aria-label="Menu Utama WHMP" class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-active">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
           1. Dashboard &amp; Infografis
         </button>
-        <button type="button" data-tab="inspection" onclick="switchTab('inspection')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
+        <button type="button" data-tab="inspection" onclick="switchTab('inspection')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-inactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
           2. Inspeksi Harian
         </button>
-        <button type="button" data-tab="sighting" onclick="switchTab('sighting')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
+        <button type="button" data-tab="sighting" onclick="switchTab('sighting')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-inactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
           3. Log Satwa &amp; Mitigasi
         </button>
-        <button type="button" data-tab="actions" onclick="switchTab('actions')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
+        <button type="button" data-tab="actions" onclick="switchTab('actions')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-inactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           4a. Form Tiket Tindak Lanjut
         </button>
-        <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
+        <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-inactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           4b. Monitoring Tiket Tindak Lanjut
         </button>
-      </div>
+        <button type="button" data-tab="analysis" onclick="switchTab('analysis')" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition whitespace-nowrap tab-btn-inactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          5. Kajian, Analisa &amp; Rekomendasi
+        </button>
+      </nav>
     </div>
   </header>
 
@@ -185,30 +563,67 @@
     <section id="tab-dashboard" class="tab-panel space-y-5">
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Populasi Satwa</div>
-          <div id="kpi-total-animals" class="text-2xl font-extrabold text-navy-900 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Ekor teramati</div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-navy-900 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Total Populasi Satwa</span>
+            <span class="kpi-icon-box w-8 h-8 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12c3-5 7-7 9-7 3 0 6 2 9 7-3 5-6 7-9 7-2 0-6-2-9-7z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9l2.5 3-2.5 3-2.5-3L12 9z"/>
+              </svg>
+            </span>
+          </div>
+          <div id="kpi-total-animals" class="text-2xl font-extrabold text-navy-900 mt-2">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Individu (ekor) teramati</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500 uppercase">Frekuensi Temuan</div>
-          <div id="kpi-total-sightings" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-blue-600 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Frekuensi Temuan</span>
+            <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </span>
+          </div>
+          <div id="kpi-total-sightings" class="text-2xl font-extrabold text-blue-600 mt-2">0</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Wildlife Hazard Report</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500 uppercase">Risiko Kritis / Tinggi</div>
-          <div id="kpi-high-risk" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Acuan PM 2 Tahun 2026</div>
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-rose-600 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Risiko Kritis / Tinggi</span>
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </span>
+          </div>
+          <div id="kpi-high-risk" class="text-2xl font-extrabold text-rose-600 mt-2">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Skala Matriks SMS</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-semibold text-slate-500 uppercase">Tiket Tindak Lanjut Aktif</div>
-          <div id="kpi-open-actions" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-amber-500 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Tiket Tindak Lanjut</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </span>
+          </div>
+          <div id="kpi-open-actions" class="text-2xl font-extrabold text-amber-600 mt-2">0</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Open / In Progress</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm col-span-2 md:col-span-1">
-          <div class="text-[11px] font-semibold text-slate-500 uppercase">Realisasi Zona Inspeksi</div>
-          <div id="kpi-zone-realization" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 border-t-4 border-t-emerald-600 shadow-sm col-span-2 md:col-span-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Realisasi Inspeksi</span>
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </span>
+          </div>
+          <div id="kpi-zone-realization" class="text-2xl font-extrabold text-emerald-600 mt-2">0%</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Rencana vs Realisasi</div>
         </div>
       </div>
@@ -1159,6 +1574,40 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- TAB 5: KAJIAN, ANALISA & REKOMENDASI TINDAK LANJUT BERBASIS REGULASI-->
+    <!-- =================================================================== -->
+    <section id="tab-analysis" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[10px] font-bold uppercase tracking-wider">
+              Dokumen Kajian Teknis &amp; Kepatuhan Regulasi WHMP
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy-900 mt-1.5">
+              Kajian Hasil Inspeksi, Analisa Bahaya Satwa &amp; Rekomendasi Tindak Lanjut
+            </h2>
+            <p id="analysis-context-subtitle" class="text-xs text-slate-500 mt-0.5">
+              Sintesis otomatis berbasis data real-time inspeksi, observasi satwa, matriks SMS, serta pengendalian habitat aerodrome.
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="copyAnalysisSummary()"
+                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">
+              📋 Salin Poin Kajian
+            </button>
+            <button type="button" onclick="window.print()"
+                    class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow-sm transition">
+              🖨 Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Executive Synthesis Container -->
+        <div id="analysis-dynamic-content" class="space-y-5 text-xs"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Shared Datalist for Grid Map -->
@@ -1771,10 +2220,108 @@
 
     const STORAGE_KEY = "whmp_command_center_state_v4";
     const SHEETS_CFG_KEY = "whmp_sheets_config_v4";
+    const THEME_STORAGE_KEY = "whmp_dashboard_theme_v1";
     const LEGACY_MASTER_DB_ID = "1u76sv1wtcNf7d24ZYzj8dg5Z_h7tcJUfThGkmdcfftM";
     const DEFAULT_UPG_SHEET_ID = "1T2JV3u9pqZQvr5r3VFtyOtSG2ImHps9wgMf1zzmWY6Y";
     const DEFAULT_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1T2JV3u9pqZQvr5r3VFtyOtSG2ImHps9wgMf1zzmWY6Y/edit?usp=sharing";
     const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzU7FU-wwM6aBe-iKHGxPVpfGXEP4oXiC9Lc8ttApLrvo5uJqf7jk0ke3LAzDP6SOHY/exec";
+
+    const THEME_PRESETS = {
+      "white-clean": {
+        label: "White Clean (Minimalist)",
+        isDark: false,
+        textColor: "#334155",
+        gridColor: "#f1f5f9",
+        bars: ["#0f172a", "#2563eb", "#0284c7", "#0d9488", "#d97706", "#e11d48"],
+        linePop: "#0f172a",
+        linePopFill: "rgba(15, 23, 42, 0.09)"
+      },
+      "dark-clean": {
+        label: "Dark Clean (Charcoal Pro)",
+        isDark: true,
+        textColor: "#d4d4d8",
+        gridColor: "rgba(255, 255, 255, 0.08)",
+        bars: ["#38bdf8", "#818cf8", "#2dd4bf", "#fbbf24", "#fb7185", "#a78bfa"],
+        linePop: "#38bdf8",
+        linePopFill: "rgba(56, 189, 248, 0.16)"
+      },
+      "injourney-sky": {
+        label: "InJourney Aviation (Sky & Teal)",
+        isDark: false,
+        textColor: "#16324f",
+        gridColor: "#e6f0fa",
+        bars: ["#0b2545", "#0284c7", "#0d9488", "#2563eb", "#f59e0b", "#e11d48"],
+        linePop: "#0284c7",
+        linePopFill: "rgba(2, 132, 199, 0.14)"
+      },
+      "midnight-glass": {
+        label: "Midnight Glass (Dark Frosted)",
+        isDark: true,
+        textColor: "#dbeafe",
+        gridColor: "rgba(56, 189, 248, 0.12)",
+        bars: ["#22d3ee", "#38bdf8", "#34d399", "#fbbf24", "#f43f5e", "#a855f7"],
+        linePop: "#22d3ee",
+        linePopFill: "rgba(34, 211, 238, 0.18)"
+      },
+      "nordic-slate": {
+        label: "Nordic Slate (Cool Gray)",
+        isDark: false,
+        textColor: "#334155",
+        gridColor: "#e2e8f0",
+        bars: ["#1e3a5f", "#3b82f6", "#0ea5e9", "#14b8a6", "#eab308", "#f43f5e"],
+        linePop: "#1e3a5f",
+        linePopFill: "rgba(30, 58, 95, 0.12)"
+      },
+      "emerald-ops": {
+        label: "Emerald Airside (Safety Green)",
+        isDark: false,
+        textColor: "#134e4a",
+        gridColor: "#e2f1eb",
+        bars: ["#064e3b", "#059669", "#0d9488", "#0284c7", "#d97706", "#e11d48"],
+        linePop: "#059669",
+        linePopFill: "rgba(5, 150, 105, 0.14)"
+      },
+      "warm-ivory": {
+        label: "Warm Ivory (Executive Sand)",
+        isDark: false,
+        textColor: "#292524",
+        gridColor: "#efeae0",
+        bars: ["#292524", "#b45309", "#0369a1", "#047857", "#d97706", "#be123c"],
+        linePop: "#b45309",
+        linePopFill: "rgba(180, 83, 9, 0.13)"
+      }
+    };
+
+    let activeThemeId = "white-clean";
+
+    function loadSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved && THEME_PRESETS[saved]) {
+          activeThemeId = saved;
+        }
+      } catch (_) {}
+      applyThemeToDocument(activeThemeId, false);
+    }
+
+    function setAppTheme(themeId) {
+      if (!THEME_PRESETS[themeId]) return;
+      activeThemeId = themeId;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, themeId);
+      } catch (_) {}
+      applyThemeToDocument(themeId, true);
+      renderCharts();
+    }
+
+    function applyThemeToDocument(themeId, notify = false) {
+      document.documentElement.setAttribute("data-theme", themeId);
+      const sel = document.getElementById("theme-selector");
+      if (sel) sel.value = themeId;
+      if (notify && THEME_PRESETS[themeId]) {
+        showToast("Tema Diperbarui", `Tampilan beralih ke tema ${THEME_PRESETS[themeId].label}.`, "info");
+      }
+    }
 
     let AIRPORT_COORDS = {
       HLP: { name: "Halim Perdanakusuma (HLP)", lat: "-6.2666", lng: "106.8910" },
@@ -3301,6 +3848,7 @@
       renderInspectionsTable();
       renderSightingsTable();
       renderMonitoringTable();
+      renderAnalysisReport();
     }
 
     function renderKPIs() {
@@ -3351,6 +3899,7 @@
     function renderCharts() {
       if (!window.Chart) return;
       const sightings = getFilteredSightings();
+      const themeCfg = THEME_PRESETS[activeThemeId] || THEME_PRESETS["white-clean"];
 
       // 1. Species Chart
       const spMap = {};
@@ -3371,7 +3920,7 @@
             datasets: [{
               label: "Jumlah Individu (Ekor)",
               data: spData.length ? spData : [0],
-              backgroundColor: ["#0f2544", "#1d4ed8", "#0284c7", "#0d9488", "#d97706", "#e11d48"],
+              backgroundColor: themeCfg.bars,
               borderRadius: 8
             }]
           },
@@ -3384,13 +3933,20 @@
               datalabels: {
                 anchor: "end",
                 align: "right",
-                color: "#0f2544",
+                color: themeCfg.textColor,
                 font: { weight: "bold", size: 11 }
               }
             },
             scales: {
-              x: { beginAtZero: true, grid: { color: "#f1f5f9" } },
-              y: { grid: { display: false } }
+              x: {
+                beginAtZero: true,
+                ticks: { color: themeCfg.textColor },
+                grid: { color: themeCfg.gridColor }
+              },
+              y: {
+                ticks: { color: themeCfg.textColor },
+                grid: { display: false }
+              }
             }
           }
         });
@@ -3414,14 +3970,17 @@
               data: Object.values(zMap),
               backgroundColor: ["#e11d48", "#f97316", "#eab308", "#10b981"],
               borderWidth: 2,
-              borderColor: "#ffffff"
+              borderColor: themeCfg.isDark ? "#131317" : "#ffffff"
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+              legend: {
+                position: "bottom",
+                labels: { color: themeCfg.textColor, boxWidth: 12, font: { size: 11 } }
+              },
               datalabels: {
                 color: "#ffffff",
                 font: { weight: "bold", size: 11 },
@@ -3439,6 +3998,7 @@
       const sightings = getFilteredSightings();
       const canvas = document.getElementById("trendChart");
       if (!canvas || !window.Chart) return;
+      const themeCfg = THEME_PRESETS[activeThemeId] || THEME_PRESETS["white-clean"];
 
       const now = new Date();
       let labels = [];
@@ -3477,8 +4037,8 @@
             {
               label: "Total Populasi (Ekor)",
               data: popSeries,
-              borderColor: "#0f2544",
-              backgroundColor: "rgba(15, 37, 68, 0.12)",
+              borderColor: themeCfg.linePop,
+              backgroundColor: themeCfg.linePopFill,
               fill: true,
               tension: 0.35,
               pointRadius: 3
@@ -3498,12 +4058,19 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "top" },
+            legend: { position: "top", labels: { color: themeCfg.textColor } },
             datalabels: { display: false }
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: "#f1f5f9" } },
-            x: { grid: { display: false } }
+            y: {
+              beginAtZero: true,
+              ticks: { color: themeCfg.textColor },
+              grid: { color: themeCfg.gridColor }
+            },
+            x: {
+              ticks: { color: themeCfg.textColor },
+              grid: { display: false }
+            }
           }
         }
       });
@@ -4289,6 +4856,243 @@
     }
 
     // =========================================================================
+    // SUB-MENU 5: KAJIAN, ANALISA & REKOMENDASI TINDAK LANJUT BERBASIS REGULASI
+    // =========================================================================
+    function renderAnalysisReport() {
+      const container = document.getElementById("analysis-dynamic-content");
+      const subtitle = document.getElementById("analysis-context-subtitle");
+      if (!container) return;
+
+      const airCode = appState.filters.airport || "ALL";
+      const airName = airCode === "ALL"
+        ? "Seluruh Bandar Udara (34 Bandara)"
+        : ((AIRPORT_COORDS[airCode] && AIRPORT_COORDS[airCode].name) || airCode);
+      const zoneFilterLabel = appState.filters.zone === "ALL" ? "Semua Zonasi Aerodrome" : appState.filters.zone;
+      const generatedAt = new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" });
+
+      if (subtitle) {
+        subtitle.textContent = `Cakupan Analisis: ${airName} • Filter Zona: ${zoneFilterLabel} • Pemutakhiran: ${generatedAt} WIB`;
+      }
+
+      const inspections = getFilteredInspections();
+      const sightings = getFilteredSightings();
+      const actions = getFilteredActions();
+
+      // 1. Statistik Inspeksi
+      let totalPlanned = 0;
+      let totalActual = 0;
+      const weatherFreq = {};
+      const shiftFreq = { Pagi: 0, Sore: 0, Malam: 0 };
+      const inspectionNotes = [];
+
+      inspections.forEach((ins) => {
+        totalPlanned += Array.isArray(ins.plannedZones) ? ins.plannedZones.length : 0;
+        totalActual += Array.isArray(ins.actualZones) ? ins.actualZones.length : 0;
+        const w = ins.weather || "Tidak Tercatat";
+        weatherFreq[w] = (weatherFreq[w] || 0) + 1;
+        if (shiftFreq[ins.shift] !== undefined) shiftFreq[ins.shift] += 1;
+        if (ins.notes && ins.notes.trim()) inspectionNotes.push(`[${ins.id}] ${ins.notes.trim()}`);
+      });
+      const realizationPct = totalPlanned > 0 ? Math.round((totalActual / totalPlanned) * 100) : 100;
+      const topWeather = Object.entries(weatherFreq).sort((a, b) => b[1] - a[1])[0];
+
+      // 2. Statistik Sighting & SMS
+      const totalAnimals = sightings.reduce((sum, s) => sum + (Number(s.count) || 0), 0);
+      const criticalSightings = sightings.filter((s) => s.riskLevel === "Kritis");
+      const highSightings = sightings.filter((s) => s.riskLevel === "Tinggi");
+      const avgResponseMin = sightings.length
+        ? (sightings.reduce((sum, s) => sum + (Number(s.responseMinutes) || 0), 0) / sightings.length).toFixed(1)
+        : "0.0";
+
+      const spAgg = {};
+      const zoneAgg = {};
+      const gridAgg = {};
+      const attractantAgg = {};
+
+      sightings.forEach((s) => {
+        const cnt = Number(s.count) || 0;
+        spAgg[s.species] = (spAgg[s.species] || 0) + cnt;
+        zoneAgg[s.zone] = (zoneAgg[s.zone] || 0) + cnt;
+        const g = String(s.gridCode || "-").toUpperCase();
+        if (g && g !== "-") gridAgg[g] = (gridAgg[g] || 0) + cnt;
+        const att = s.attractant || "Tidak teridentifikasi";
+        attractantAgg[att] = (attractantAgg[att] || 0) + 1;
+      });
+
+      const topSpecies = Object.entries(spAgg).sort((a, b) => b[1] - a[1]);
+      const topZones = Object.entries(zoneAgg).sort((a, b) => b[1] - a[1]);
+      const topGrids = Object.entries(gridAgg).sort((a, b) => b[1] - a[1]);
+      const topAttractants = Object.entries(attractantAgg).sort((a, b) => b[1] - a[1]);
+
+      // 3. Statistik Tiket Tindak Lanjut
+      const openTickets = actions.filter((a) => a.status === "Open");
+      const progressTickets = actions.filter((a) => a.status === "In Progress");
+      const closedTickets = actions.filter((a) => a.status === "Closed");
+      const ineffectiveTickets = actions.filter((a) => a.validation === "Belum Efektif" || a.validation === "Tidak Efektif");
+      const pendingUnits = [...new Set([...openTickets, ...progressTickets].map((a) => a.unit).filter(Boolean))];
+
+      container.innerHTML = `
+        <!-- Ringkasan Indikator Strategis -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Capaian Patroli Inspeksi</div>
+            <div class="text-lg font-extrabold text-navy-900 mt-1">${inspections.length} Sesi (${realizationPct}%)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${totalActual}/${totalPlanned} zona terealisasi</div>
+          </div>
+          <div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3.5">
+            <div class="text-[10px] font-bold uppercase text-blue-700">Intensitas Wildlife Hazard</div>
+            <div class="text-lg font-extrabold text-blue-900 mt-1">${sightings.length} Laporan • ${totalAnimals} Ekor</div>
+            <div class="text-[11px] text-blue-700 mt-0.5">Rata-rata respons: ${avgResponseMin} menit</div>
+          </div>
+          <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3.5">
+            <div class="text-[10px] font-bold uppercase text-rose-700">Eksposur Risiko SMS Tinggi/Kritis</div>
+            <div class="text-lg font-extrabold text-rose-800 mt-1">${criticalSightings.length} Kritis • ${highSightings.length} Tinggi</div>
+            <div class="text-[11px] text-rose-700 mt-0.5">Wajib mitigasi &amp; eskalasi ATC</div>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5">
+            <div class="text-[10px] font-bold uppercase text-amber-800">Status Perbaikan Habitat</div>
+            <div class="text-lg font-extrabold text-amber-900 mt-1">${openTickets.length + progressTickets.length} Aktif / ${closedTickets.length} Closed</div>
+            <div class="text-[11px] text-amber-800 mt-0.5">${ineffectiveTickets.length} tiket perlu validasi ulang</div>
+          </div>
+        </div>
+
+        <!-- BAGIAN 1: SUMMARY HASIL INSPEKSI HARIAN -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">I. Ringkasan Eksekutif Hasil Inspeksi &amp; Patroli Harian (DB_INSPEKSI)</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Acuan: SKEP/42/III/2010 &amp; PR 21/2023</span>
+          </div>
+          <div class="p-4 bg-white space-y-2.5 leading-relaxed text-slate-700">
+            <ul class="list-disc pl-5 space-y-2">
+              <li>
+                <strong>Cakupan &amp; Kepatuhan Jadwal Patroli:</strong> Tercatat sebanyak <strong>${inspections.length} sesi inspeksi harian</strong>
+                (Shift Pagi: <strong>${shiftFreq.Pagi}</strong>, Sore: <strong>${shiftFreq.Sore}</strong>, Malam: <strong>${shiftFreq.Malam}</strong>)
+                dengan tingkat realisasi cakupan zona aerodrome sebesar <strong>${realizationPct}%</strong> (${totalActual} dari ${totalPlanned} zona terinspeksi penuh).
+                ${realizationPct < 100
+                  ? `<span class="text-amber-700 font-semibold">Terdapat selisih ${totalPlanned - totalActual} zona yang belum terealisasi penuh sehingga memerlukan penjadwalan ulang patroli kompensasi pada shift berikutnya.</span>`
+                  : `<span class="text-emerald-700 font-semibold">Seluruh rencana cakupan zona patroli telah terverifikasi 100% sesuai standar operasional.</span>`}
+              </li>
+              <li>
+                <strong>Kondisi Meteorologi &amp; Visibilitas Lapangan:</strong> Kondisi cuaca dominan selama pelaksanaan patroli adalah
+                <strong>${topWeather ? `${escapeHtml(topWeather[0])} (${topWeather[1]} sesi)` : "Belum tercatat"}</strong>.
+                Perubahan cuaca transisi (hujan lokal/berawan) berpotensi memicu kemunculan genangan air sementara dan serangga terbang yang menjadi daya tarik utama bagi burung pemakan serangga di sekitar Runway Strip.
+              </li>
+              <li>
+                <strong>Catatan Temuan Lapangan &amp; Kendala Operasional:</strong>
+                ${inspectionNotes.length
+                  ? escapeHtml(inspectionNotes.slice(0, 3).join(" | "))
+                  : "Belum ada catatan kendala khusus yang diinput pada log inspeksi."}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- BAGIAN 2: ANALISA BAHAYA SATWA, HOTSPOT SPASIAL & MATRIKS SMS -->
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">II. Analisa Pola Aktivitas Satwa, Sebaran Spasial &amp; Profil Risiko SMS (DB_SIGHTING &amp; DB_TINDAKAN)</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Acuan: PM 2 Tahun 2026 &amp; SKEP/223/X/2009</span>
+          </div>
+          <div class="p-4 bg-white space-y-2.5 leading-relaxed text-slate-700">
+            <ul class="list-disc pl-5 space-y-2">
+              <li>
+                <strong>Dominasi Spesies &amp; Karakteristik Massa/Kawanan:</strong> Dari total <strong>${sightings.length} Wildlife Hazard Report</strong> (${totalAnimals} individu), spesies dengan populasi tertinggi adalah
+                <strong>${topSpecies.length ? topSpecies.slice(0, 3).map(([sp, c]) => `${escapeHtml(sp)} (${c} ekor)`).join(", ") : "Belum ada data"}</strong>.
+                Spesies berukuran sedang-besar (seperti kelompok <em>Raptor/Elang</em> dan <em>Ardeidae/Kuntul</em>) maupun spesies berkelompok padat (<em>Hirundinidae/Layang-layang</em>) memiliki potensi <em>ingestion hazard</em> dan kerusakan struktural pesawat saat fase lepas landas (<em>take-off</em>) dan pendaratan (<em>approach/landing</em>).
+              </li>
+              <li>
+                <strong>Konsentrasi Zonasi &amp; Petak Hotspot Grid Aerodrome:</strong> Sebaran individu tertinggi terkonsentrasi pada
+                <strong>${topZones.length && topZones[0][1] > 0 ? `${escapeHtml(topZones[0][0])} (${topZones[0][1]} ekor)` : "Belum teridentifikasi"}</strong>,
+                dengan titik koordinat petak Grid Map paling aktif pada
+                <strong>${topGrids.length ? topGrids.slice(0, 4).map(([g, c]) => `Grid ${escapeHtml(g)} (${c} ekor)`).join(", ") : "Belum ada kode grid aktif"}</strong>.
+                Keberadaan satwa di dalam <em>Runway Strip</em> (±75 m dari <em>centerline</em>) masuk dalam kategori bahaya langsung terhadap keselamatan operasi penerbangan.
+              </li>
+              <li>
+                <strong>Analisa Faktor Atraktan Habitat &amp; Ekologi:</strong> Atraktan pemicu utama yang teridentifikasi di lapangan meliputi
+                <strong>${topAttractants.length ? topAttractants.slice(0, 3).map(([a, n]) => `${escapeHtml(a)} (${n} laporan)`).join("; ") : "Belum tercatat"}</strong>.
+                Selama sumber pakan, air, dan tempat bertengger tersebut belum dieliminasi secara permanen, pengusiran satwa hanya bersifat sementara (<em>temporary dispersal</em>) dan satwa berisiko kembali dalam waktu singkat.
+              </li>
+              <li>
+                <strong>Evaluasi Kecepatan Respons Mitigasi &amp; Efektivitas Lintas Unit:</strong> Rata-rata waktu respons petugas WHM mencapai <strong>${avgResponseMin} menit</strong> sejak deteksi awal.
+                Pada aspek pengendalian habitat lintas unit, terdapat <strong>${openTickets.length} tiket Open</strong> dan <strong>${progressTickets.length} tiket In Progress</strong>
+                ${pendingUnits.length ? `(melibatkan unit: <strong>${escapeHtml(pendingUnits.join(", "))}</strong>)` : ""}, dengan <strong>${ineffectiveTickets.length} tiket</strong> berstatus <em>Belum Efektif / Tidak Efektif</em> yang memerlukan intervensi korektif lanjutan.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- BAGIAN 3: REKOMENDASI TINDAK LANJUT DETAIL BERBASIS REGULASI -->
+        <div class="rounded-2xl border border-emerald-200 overflow-hidden">
+          <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">III. Rekomendasi Tindak Lanjut Teknis, Operasional &amp; Habitat Berbasis Regulasi</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Rencana Aksi Terukur</span>
+          </div>
+          <div class="p-4 bg-emerald-50/30 space-y-3.5 text-slate-800">
+
+            <div class="rounded-xl bg-white border border-slate-200 p-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-navy-900">1. Pengendalian Risiko SMS &amp; Eskalasi Real-Time Air Traffic Control</span>
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">PM 2 Tahun 2026 &amp; SKEP/223/X/2009</span>
+              </div>
+              <ul class="list-disc pl-5 space-y-1 text-slate-700 leading-relaxed">
+                <li><strong>Protokol Tolerabilitas Risiko Tinggi/Kritis (Indeks 5A, 5B, 4A, 4B, 3A):</strong> Apabila terdeteksi satwa pada Zona Merah (Runway &amp; Taxiway) dengan indeks risiko Kritis/Tinggi, petugas WHM wajib melakukan komunikasi radio prioritas kepada <strong>ATC Tower / AMC</strong> untuk penerbitan <em>traffic advisory / runway holding</em> hingga area dinyatakan <em>clear</em>.</li>
+                <li><strong>Target Waktu Respons Maksimal ≤ 3 Menit:</strong> Pertahankan dan tingkatkan kesiagaan unit patroli pada jam puncak aktivitas satwa (06:00–09:00 dan 16:00–18:30 waktu setempat) serta laksanakan <em>Safety Risk Assessment (SRA)</em> berkala setiap terjadi tren peningkatan populasi pada grid hotspot.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-white border border-slate-200 p-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-navy-900">2. Manajemen Lingkungan, Pemeliharaan Rumput &amp; Eliminasi Atraktan</span>
+                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">PR 21 Tahun 2023 (Manajemen Lingkungan Aerodrome)</span>
+              </div>
+              <ul class="list-disc pl-5 space-y-1 text-slate-700 leading-relaxed">
+                <li><strong>Pengendalian Tinggi Vegetasi / Rumput (15–20 cm):</strong> Unit <em>Facility Care / Airside Maintenance</em> wajib melaksanakan pemangkasan rumput terjadwal pada petak hotspot ${topGrids.length ? `(prioritas <strong>${escapeHtml(topGrids.slice(0, 3).map(([g]) => "Grid " + g).join(", "))}</strong>)` : ""} agar ketinggian rumput terjaga konsisten pada rentang <strong>15–20 cm</strong> (tidak terlalu pendek yang mengundang burung pencari cacing, dan tidak lebih dari 20 cm yang menjadi tempat bersarang/bersembunyi).</li>
+                <li><strong>Normalisasi Drainase &amp; Penghilangan Genangan Air:</strong> Unit <em>Teknik Sipil &amp; Drainase</em> wajib melakukan pengerukan sedimen saluran terbuka, pemasangan <em>grating/netting</em> pada bak kontrol, serta penyedotan genangan air pada <em>Runway Strip</em> maksimal <strong>1×24 jam</strong> pasca hujan untuk memutus rantai atraktan burung air (kuntul/cerek).</li>
+                <li><strong>Inspeksi Integritas Pagar Perimeter &amp; Sanitasi FOD Organik:</strong> Lakukan penutupan celah bawah pagar perimeter (&gt; 10 cm) untuk mencegah intrusi mamalia liar (anjing/kucing liar/biawak) serta pastikan seluruh tempat sampah di area <em>Apron &amp; Ground Handling</em> tertutup rapat.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl bg-white border border-slate-200 p-3.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-navy-900">3. Variasi Teknik Pengusiran Satwa &amp; Penyelesaian Tiket Lintas Unit</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">SKEP/42/III/2010 &amp; ICAO Doc 9137 Part 3</span>
+              </div>
+              <ul class="list-disc pl-5 space-y-1 text-slate-700 leading-relaxed">
+                <li><strong>Rotasi Metode Pengusiran Aktif (Anti-Habituasi):</strong> Kombinasikan penggunaan <em>pyrotechnic (bird banger/cracker shell)</em>, <em>bio-acoustic distress call</em>, lampu strobo, dan penyisiran kendaraan patroli secara bergantian agar satwa tidak mengalami kekebalan perilaku (<em>habituation</em>) terhadap satu jenis stimulus saja.</li>
+                <li><strong>Percepatan Penyelesaian Tiket Tindak Lanjut (${openTickets.length + progressTickets.length} Tiket Aktif):</strong> Laksanakan rapat koordinasi mingguan lintas unit bersama ${pendingUnits.length ? `<strong>${escapeHtml(pendingUnits.join(", "))}</strong>` : "unit terkait"} untuk menutup seluruh tiket berstatus <em>Open/In Progress</em> beserta dokumentasi foto <em>before–after</em> terstempel GPS sebagai bukti validasi efektivitas mitigasi.</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function copyAnalysisSummary() {
+      const container = document.getElementById("analysis-dynamic-content");
+      const subtitle = document.getElementById("analysis-context-subtitle");
+      if (!container) return;
+      const textToCopy = [
+        "KAJIAN HASIL INSPEKSI, ANALISA BAHAYA SATWA & REKOMENDASI TINDAK LANJUT WHMP",
+        subtitle ? subtitle.textContent.trim() : "",
+        "========================================================================",
+        container.innerText.trim()
+      ].join("\n\n");
+
+      const temp = document.createElement("textarea");
+      temp.value = textToCopy;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast("Poin Kajian Disalin", "Seluruh ringkasan hasil inspeksi, analisa & rekomendasi regulasi telah disalin ke clipboard.", "success");
+      } catch (_) {
+        showToast("Gagal Menyalin", "Silakan seleksi teks kajian secara manual.", "error");
+      }
+      document.body.removeChild(temp);
+    }
+
+    // =========================================================================
     // EKSPOR CSV / EXCEL & SHARE LINK
     // =========================================================================
     function downloadBlob(content, filename, mimeType) {
@@ -4715,6 +5519,7 @@ function saveBase64ToDrive_(dataUrl, fileName) {
     // BOOTSTRAP
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
+      loadSavedTheme();
       initializeFormControls();
       loadSavedSheetsConfig();
       renderAll();

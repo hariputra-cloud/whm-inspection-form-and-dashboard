@@ -170,12 +170,6 @@
         <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
           4b. Monitoring Tiket Tindak Lanjut
         </button>
-        <button type="button" data-tab="strike" onclick="switchTab('strike')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
-          5. Pelaporan Strike (KP 468/2011)
-        </button>
-        <button type="button" data-tab="report" onclick="switchTab('report')" class="tab-btn px-3.5 py-2 rounded-xl transition tab-btn-inactive">
-          6. Laporan Bulanan
-        </button>
       </div>
     </div>
   </header>
@@ -293,7 +287,6 @@
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Satwa Risiko Kritis/Tinggi</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Satwa Risiko Sedang/Rendah</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Tiket Tindak Lanjut</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-700 inline-block"></span> Laporan Strike</span>
           </div>
         </div>
 
@@ -1163,173 +1156,6 @@
             <tbody id="monitoring-actions-body" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 5: PELAPORAN STRIKE & KP 468/2011                               -->
-    <!-- =================================================================== -->
-    <section id="tab-strike" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-xs">
-        <div class="mb-4">
-          <h2 class="text-base font-extrabold text-navy-900">Form Pelaporan Bird / Wildlife Strike (KP 468/2011 &amp; PM 2 Tahun 2026)</h2>
-          <p class="text-[11px] text-slate-500">Pelaporan insiden strike terkonfirmasi maupun temuan bangkai/sisa biologis pada area pergerakan</p>
-        </div>
-
-        <form id="strike-form" onsubmit="handleStrikeSubmit(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="str-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
-              <select id="str-airport" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold">
-                <option value="UPG">UPG — Sultan Hasanuddin</option>
-                <option value="CGK">CGK — Soekarno-Hatta</option>
-                <option value="SUB">SUB — Juanda</option>
-              </select>
-            </div>
-            <div>
-              <label for="str-datetime" class="block font-semibold text-slate-700 mb-1">Tanggal &amp; Waktu Kejadian *</label>
-              <input type="text" id="str-datetime" value="2026-12-13 17:15 WITA" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label for="str-category" class="block font-semibold text-slate-700 mb-1">Kategori Kejadian *</label>
-              <select id="str-category" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
-                <option value="Confirmed Strike">Confirmed Strike</option>
-                <option value="Unconfirmed Strike / Bangkai di Runway" selected>Unconfirmed Strike / Bangkai di Runway</option>
-                <option value="Near Miss / Potensi Strike">Near Miss / Potensi Strike</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="str-reporter" class="block font-semibold text-slate-700 mb-1">Pelapor *</label>
-              <input type="text" id="str-reporter" value="Rahman Hakim (WHM-021)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label for="str-operator" class="block font-semibold text-slate-700 mb-1">Operator / Maskapai</label>
-              <input type="text" id="str-operator" value="Dalam Verifikasi Log ATC/AMC" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label for="str-aircraft" class="block font-semibold text-slate-700 mb-1">Tipe Pesawat / Registrasi</label>
-              <input type="text" id="str-aircraft" value="N/A (Temuan bangkai di aspal runway)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="str-location" class="block font-semibold text-slate-700 mb-1">Lokasi Kejadian *</label>
-              <input type="text" id="str-location" value="UPG-RWY-01 (Aspal aktif Sta. 0+850)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label for="str-species" class="block font-semibold text-slate-700 mb-1">Spesies / Identifikasi *</label>
-              <input type="text" id="str-species" value="Bangkai Burung (Identifikasi Sementara)" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-            <div>
-              <label for="str-effect" class="block font-semibold text-slate-700 mb-1">Dampak Operasional *</label>
-              <input type="text" id="str-effect" value="Penutupan sementara runway 6 menit untuk FOD clear" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            </div>
-          </div>
-
-          <!-- Geotag & Photo -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold text-navy-900">Geotag GPS Kejadian Strike</span>
-                <div class="flex gap-1.5">
-                  <button type="button" onclick="captureGPS('str')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold">
-                    📍 Ambil GPS Realtime
-                  </button>
-                  <button type="button" onclick="fillAirportRefGPS('str')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">
-                    Titik Ref. Bandara
-                  </button>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <input type="text" id="str-lat" value="-5.0616" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono" />
-                <input type="text" id="str-lng" value="119.5540" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono" />
-                <input type="text" id="str-acc" value="4" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono" />
-              </div>
-            </div>
-
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold text-navy-900">Eviden Foto Strike / Carcass</span>
-                <div class="flex gap-1.5">
-                  <button type="button" onclick="openLiveCamera('str')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
-                    📷 Buka Kamera Langsung
-                  </button>
-                  <label class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold cursor-pointer">
-                    📁 Pilih File
-                    <input type="file" id="str-photo-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'str')" />
-                  </label>
-                </div>
-              </div>
-              <div id="str-photo-preview-wrap" class="hidden flex items-center gap-3 pt-1">
-                <img id="str-photo-preview" src="" alt="Preview Foto Strike" class="w-16 h-12 object-cover rounded-lg border border-slate-300" />
-                <span id="str-photo-meta" class="text-[11px] text-slate-600">Foto siap disimpan</span>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label for="str-chronology" class="block font-semibold text-slate-700 mb-1">Kronologi &amp; Penanganan *</label>
-            <textarea id="str-chronology" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2">Eskalasi real-time ke ATC, AMC &amp; SMS; evakuasi bangkai ke kantong biologis &amp; penyapuan FOD selesai.</textarea>
-          </div>
-
-          <div class="flex justify-end">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold shadow">
-              Simpan Laporan Strike &amp; Sync Sheets
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Strike Table -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-extrabold text-navy-900">Daftar Laporan Strike (DB_STRIKE_KP468)</h3>
-            <p class="text-[11px] text-slate-500">Arsip resmi pelaporan KP 468/2011 &amp; PM 2 Tahun 2026</p>
-          </div>
-          <button type="button" onclick="downloadTableCSV('strikes')"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">
-            Unduh CSV Tabel
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-navy-900 text-white">
-              <tr>
-                <th class="p-2.5 rounded-tl-xl">ID &amp; Waktu</th>
-                <th class="p-2.5">Kategori</th>
-                <th class="p-2.5">Lokasi &amp; GPS</th>
-                <th class="p-2.5">Spesies</th>
-                <th class="p-2.5">Dampak</th>
-                <th class="p-2.5 rounded-tr-xl">Kronologi</th>
-              </tr>
-            </thead>
-            <tbody id="strike-table-body" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 6: LAPORAN BULANAN & REGULASI                                   -->
-    <!-- =================================================================== -->
-    <section id="tab-report" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm text-xs space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-navy-900">Laporan Eksekutif Bulanan WHMP</h2>
-            <p id="report-subtitle" class="text-slate-500 mt-0.5">Rekapitulasi Pengendalian Bahaya Satwa Liar &amp; Kepatuhan Regulasi</p>
-          </div>
-          <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold shadow">
-            🖨 Cetak / Simpan PDF
-          </button>
-        </div>
-
-        <div id="monthly-report-content" class="space-y-5"></div>
       </div>
     </section>
 
@@ -2636,8 +2462,6 @@
           if (whmpLeafletMap) whmpLeafletMap.invalidateSize();
           renderInteractiveMap();
         }, 80);
-      } else if (tabId === "report") {
-        renderMonthlyReport();
       }
     }
 
@@ -3477,8 +3301,6 @@
       renderInspectionsTable();
       renderSightingsTable();
       renderMonitoringTable();
-      renderStrikeTable();
-      renderMonthlyReport();
     }
 
     function renderKPIs() {
@@ -3735,15 +3557,6 @@
           a.lng,
           "#f59e0b",
           `<strong>${escapeHtml(a.id)}</strong><br/>${escapeHtml(a.location)} (Grid ${escapeHtml(a.gridCode)})<br/>Status: ${escapeHtml(a.status)}`
-        );
-      });
-
-      getFilteredStrikes().forEach((st) => {
-        addPin(
-          st.lat,
-          st.lng,
-          "#7e22ce",
-          `<strong>${escapeHtml(st.id)}</strong><br/>${escapeHtml(st.category)}<br/>${escapeHtml(st.species)}`
         );
       });
     }

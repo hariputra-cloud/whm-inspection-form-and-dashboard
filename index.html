@@ -200,7 +200,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-[11px] font-semibold text-slate-500 uppercase">Frekuensi Temuan</div>
           <div id="kpi-total-sightings" class="text-2xl font-extrabold text-blue-700 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Kejadian sighting</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Wildlife Hazard Report</div>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <div class="text-[11px] font-semibold text-slate-500 uppercase">Risiko Kritis / Tinggi</div>
@@ -256,7 +256,7 @@
               Tren Harian Aktivitas Satwa — Bulan Berjalan
             </h2>
             <p id="trend-chart-subtitle" class="text-[11px] text-slate-500">
-              Pemantauan populasi (ekor) dan frekuensi kejadian per hari pada bulan berjalan
+              Pemantauan populasi (ekor) dan Wildlife Hazard Report per hari pada bulan berjalan
             </p>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold self-start sm:self-auto">
@@ -328,7 +328,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <h2 class="text-sm font-extrabold text-navy-900">Matriks Risiko SMS (PM 2 Tahun 2026 &amp; SKEP/223/X/2009)</h2>
-          <p class="text-[11px] text-slate-500 mb-3">Pemetaan skor Probabilitas (Likelihood) × Keparahan (Severity) dengan jumlah kejadian aktual</p>
+          <p class="text-[11px] text-slate-500 mb-3">Pemetaan skor Probabilitas (Likelihood) × Keparahan (Severity) dengan jumlah Wildlife Hazard Report aktual</p>
           <div class="overflow-x-auto">
             <table class="w-full text-center text-xs border-collapse">
               <thead>
@@ -357,7 +357,7 @@
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-extrabold text-navy-900">Rekapitulasi per Spesies</h2>
-              <p class="text-[11px] text-slate-500">Ringkasan kejadian, total individu &amp; risiko dominan</p>
+              <p class="text-[11px] text-slate-500">Ringkasan Wildlife Hazard Report, total individu &amp; risiko dominan</p>
             </div>
             <button type="button" onclick="downloadTableCSV('species-recap')"
                     class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">
@@ -369,7 +369,7 @@
               <thead class="bg-navy-900 text-white sticky top-0">
                 <tr>
                   <th class="p-2 rounded-tl-lg">Spesies</th>
-                  <th class="p-2 text-center">Kejadian</th>
+                  <th class="p-2 text-center">Wildlife Hazard Report</th>
                   <th class="p-2 text-center">Total Ekor</th>
                   <th class="p-2 rounded-tr-lg">Risiko Tertinggi</th>
                 </tr>
@@ -398,7 +398,7 @@
               <thead class="bg-navy-900 text-white sticky top-0">
                 <tr>
                   <th class="p-2 rounded-tl-lg">Tipe Area (Sighting)</th>
-                  <th class="p-2 text-center">Jumlah Kejadian</th>
+                  <th class="p-2 text-center">Wildlife Hazard Report</th>
                   <th class="p-2 rounded-tr-lg text-center">Total Ekor</th>
                 </tr>
               </thead>
@@ -423,7 +423,7 @@
               <thead class="bg-navy-900 text-white sticky top-0">
                 <tr>
                   <th class="p-2 rounded-tl-lg">Lokasi Spesifik / Kode Grid</th>
-                  <th class="p-2 text-center">Jumlah Kejadian</th>
+                  <th class="p-2 text-center">Wildlife Hazard Report</th>
                   <th class="p-2 rounded-tr-lg text-center">Total Ekor</th>
                 </tr>
               </thead>
@@ -682,7 +682,8 @@
                 <th class="p-2.5">Cuaca &amp; Visibilitas</th>
                 <th class="p-2.5">Zona Rencana vs Realisasi</th>
                 <th class="p-2.5">GPS &amp; Eviden</th>
-                <th class="p-2.5 rounded-tr-xl">Catatan</th>
+                <th class="p-2.5">Catatan</th>
+                <th class="p-2.5 rounded-tr-xl text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="inspections-table-body" class="divide-y divide-slate-200"></tbody>
@@ -1691,6 +1692,140 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: EDIT RIWAYAT SESI INSPEKSI HARIAN (DB_INSPEKSI)                -->
+  <!-- ===================================================================== -->
+  <div id="edit-inspection-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeEditInspectionModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 text-xs">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-3 sticky top-0 z-10">
+        <div>
+          <h3 class="text-sm font-extrabold">Edit Sesi Inspeksi Harian (Sync Google Sheets)</h3>
+          <p id="edit-ins-subtitle" class="text-[11px] text-slate-300 font-mono mt-0.5">ID Sesi: -</p>
+        </div>
+        <button type="button" onclick="closeEditInspectionModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">
+          Tutup ✕
+        </button>
+      </div>
+
+      <form onsubmit="handleEditInspectionSubmit(event)" class="p-5 space-y-3">
+        <input type="hidden" id="edit-ins-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="edit-ins-airport" class="block font-semibold text-slate-700 mb-1">Bandara *</label>
+            <select id="edit-ins-airport" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"></select>
+          </div>
+          <div>
+            <label for="edit-ins-date" class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+            <input type="date" id="edit-ins-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-ins-shift" class="block font-semibold text-slate-700 mb-1">Shift *</label>
+            <select id="edit-ins-shift" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+              <option value="Pagi">Pagi</option>
+              <option value="Sore">Sore</option>
+              <option value="Malam">Malam</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <div>
+              <label for="edit-ins-start" class="block font-semibold text-slate-700 mb-1">Mulai</label>
+              <input type="time" id="edit-ins-start" class="w-full rounded-xl border border-slate-300 px-2 py-2" />
+            </div>
+            <div>
+              <label for="edit-ins-end" class="block font-semibold text-slate-700 mb-1">Selesai</label>
+              <input type="time" id="edit-ins-end" class="w-full rounded-xl border border-slate-300 px-2 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-ins-inspector" class="block font-semibold text-slate-700 mb-1">Petugas Inspeksi *</label>
+            <input type="text" id="edit-ins-inspector" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-ins-coordinator" class="block font-semibold text-slate-700 mb-1">Koordinator WHM *</label>
+            <input type="text" id="edit-ins-coordinator" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-ins-weather" class="block font-semibold text-slate-700 mb-1">Kondisi Cuaca *</label>
+            <input type="text" id="edit-ins-weather" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label for="edit-ins-visibility" class="block font-semibold text-slate-700 mb-1">Visibilitas *</label>
+            <input type="text" id="edit-ins-visibility" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-ins-planned" class="block font-semibold text-slate-700 mb-1">Zona Rencana (pisahkan dengan ";")</label>
+            <textarea id="edit-ins-planned" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+          </div>
+          <div>
+            <label for="edit-ins-actual" class="block font-semibold text-slate-700 mb-1">Zona Realisasi (pisahkan dengan ";")</label>
+            <textarea id="edit-ins-actual" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-ins-lat" class="block font-semibold text-slate-700 mb-1">Latitude GPS</label>
+            <input type="text" id="edit-ins-lat" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
+          </div>
+          <div>
+            <label for="edit-ins-lng" class="block font-semibold text-slate-700 mb-1">Longitude GPS</label>
+            <input type="text" id="edit-ins-lng" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-ins-notes" class="block font-semibold text-slate-700 mb-1">Catatan &amp; Kendala Patroli</label>
+          <textarea id="edit-ins-notes" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditInspectionModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow">
+            Simpan Perubahan &amp; Sync Sheets
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: KONFIRMASI HAPUS SESI INSPEKSI HARIAN (DB_INSPEKSI)            -->
+  <!-- ===================================================================== -->
+  <div id="delete-inspection-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+       onclick="if(event.target === this) closeDeleteInspectionModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4 text-xs">
+      <div>
+        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold text-[10px] uppercase">Konfirmasi Penghapusan</span>
+        <h3 class="text-sm font-extrabold text-navy-900 mt-1.5">Hapus Riwayat Sesi Inspeksi Harian?</h3>
+        <p id="del-ins-summary" class="text-slate-600 mt-1 leading-relaxed">
+          Data akan dihapus dari dashboard dan otomatis dihapus pada database Google Spreadsheet.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeDeleteInspectionModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+          Batal
+        </button>
+        <button type="button" onclick="confirmDeleteInspection()"
+                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow">
+          Ya, Hapus Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: TAMBAH BANDARA BARU (AUTO-CREATE SPREADSHEET)                  -->
   <!-- ===================================================================== -->
   <div id="add-airport-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
@@ -2166,6 +2301,7 @@
     let cameraFacingMode = "environment";
     let pendingDeleteActionId = null;
     let pendingDeleteSightingId = null;
+    let pendingDeleteInspectionId = null;
     let lastMutationTimestamp = 0;
 
     function loadInitialState() {
@@ -2290,7 +2426,7 @@
         if (currentGlobal) globalSel.value = currentGlobal;
       }
 
-      ["ins-airport", "sgt-airport", "act-airport", "str-airport", "edit-act-airport", "edit-sgt-airport"].forEach((selId) => {
+      ["ins-airport", "sgt-airport", "act-airport", "str-airport", "edit-act-airport", "edit-sgt-airport", "edit-ins-airport"].forEach((selId) => {
         const el = document.getElementById(selId);
         if (!el) return;
         const prev = el.value;
@@ -3182,6 +3318,99 @@
       await deleteRecordFromGoogleSheets("DB_SIGHTING", targetId, targetItem ? targetItem.airport : "");
     }
 
+    // =========================================================================
+    // RIWAYAT SESI INSPEKSI HARIAN (DB_INSPEKSI): EDIT & DELETE SYNC SHEETS
+    // =========================================================================
+    function openEditInspectionModal(inspectionId) {
+      const item = appState.inspections.find((i) => i.id === inspectionId);
+      if (!item) return;
+      refreshAirportDropdownOptions();
+      document.getElementById("edit-ins-id").value = item.id;
+      document.getElementById("edit-ins-subtitle").textContent = `ID Sesi: ${item.id}`;
+      document.getElementById("edit-ins-airport").value = item.airport || "UPG";
+      document.getElementById("edit-ins-date").value = normalizeSheetDateValue(item.date) || getTodayDateISO();
+      document.getElementById("edit-ins-shift").value = item.shift || "Pagi";
+      document.getElementById("edit-ins-start").value = normalizeSheetTimeValue(item.startTime) || "06:30";
+      document.getElementById("edit-ins-end").value = normalizeSheetTimeValue(item.endTime) || "07:45";
+      document.getElementById("edit-ins-inspector").value = item.inspector || "";
+      document.getElementById("edit-ins-coordinator").value = item.coordinator || "";
+      document.getElementById("edit-ins-weather").value = item.weather || "";
+      document.getElementById("edit-ins-visibility").value = item.visibility || "";
+      document.getElementById("edit-ins-planned").value = Array.isArray(item.plannedZones) ? item.plannedZones.join("; ") : (item.plannedZones || "");
+      document.getElementById("edit-ins-actual").value = Array.isArray(item.actualZones) ? item.actualZones.join("; ") : (item.actualZones || "");
+      document.getElementById("edit-ins-lat").value = item.lat || "";
+      document.getElementById("edit-ins-lng").value = item.lng || "";
+      document.getElementById("edit-ins-notes").value = item.notes || "";
+      document.getElementById("edit-inspection-modal").classList.remove("hidden");
+    }
+
+    function closeEditInspectionModal() {
+      document.getElementById("edit-inspection-modal")?.classList.add("hidden");
+    }
+
+    async function handleEditInspectionSubmit(event) {
+      event.preventDefault();
+      const id = document.getElementById("edit-ins-id").value;
+      const idx = appState.inspections.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+
+      const parseZones = (txt) => String(txt || "").split(";").map((z) => z.trim()).filter(Boolean);
+
+      const updated = {
+        ...appState.inspections[idx],
+        airport: document.getElementById("edit-ins-airport").value,
+        date: document.getElementById("edit-ins-date").value,
+        shift: document.getElementById("edit-ins-shift").value,
+        startTime: document.getElementById("edit-ins-start").value,
+        endTime: document.getElementById("edit-ins-end").value,
+        inspector: document.getElementById("edit-ins-inspector").value.trim(),
+        coordinator: document.getElementById("edit-ins-coordinator").value.trim(),
+        weather: document.getElementById("edit-ins-weather").value.trim(),
+        visibility: document.getElementById("edit-ins-visibility").value.trim(),
+        plannedZones: parseZones(document.getElementById("edit-ins-planned").value),
+        actualZones: parseZones(document.getElementById("edit-ins-actual").value),
+        lat: document.getElementById("edit-ins-lat").value.trim(),
+        lng: document.getElementById("edit-ins-lng").value.trim(),
+        notes: document.getElementById("edit-ins-notes").value.trim()
+      };
+
+      appState.inspections[idx] = updated;
+      lastMutationTimestamp = Date.now();
+      saveState();
+      closeEditInspectionModal();
+      renderAll();
+      showToast("Sesi Inspeksi Diperbarui", `${updated.id} berhasil diperbarui di Dashboard & Google Sheets.`, "success");
+      await syncRecordToGoogleSheets("DB_INSPEKSI", updated);
+    }
+
+    function openDeleteInspectionModal(inspectionId) {
+      const item = appState.inspections.find((i) => i.id === inspectionId);
+      if (!item) return;
+      pendingDeleteInspectionId = inspectionId;
+      const cleanDate = normalizeSheetDateValue(item.date) || "-";
+      document.getElementById("del-ins-summary").innerHTML =
+        `Sesi inspeksi <strong>${escapeHtml(item.id)}</strong> (${escapeHtml(cleanDate)} • Shift <strong>${escapeHtml(item.shift || "-")}</strong> — Petugas ${escapeHtml(item.inspector || "-")}) akan dihapus permanen dari dashboard dan spreadsheet.`;
+      document.getElementById("delete-inspection-modal").classList.remove("hidden");
+    }
+
+    function closeDeleteInspectionModal() {
+      pendingDeleteInspectionId = null;
+      document.getElementById("delete-inspection-modal")?.classList.add("hidden");
+    }
+
+    async function confirmDeleteInspection() {
+      if (!pendingDeleteInspectionId) return;
+      const targetId = pendingDeleteInspectionId;
+      const targetItem = appState.inspections.find((i) => i.id === targetId);
+      appState.inspections = appState.inspections.filter((i) => i.id !== targetId);
+      lastMutationTimestamp = Date.now();
+      saveState();
+      closeDeleteInspectionModal();
+      renderAll();
+      showToast("Sesi Inspeksi Dihapus", `${targetId} telah dihapus dari Dashboard & Google Sheets.`, "info");
+      await deleteRecordFromGoogleSheets("DB_INSPEKSI", targetId, targetItem ? targetItem.airport : "");
+    }
+
     function openEvidenceModal(type, id) {
       let item = null;
       if (type === "action") item = appState.actions.find((a) => a.id === id);
@@ -3287,12 +3516,12 @@
         btnDaily.className = "px-3 py-1.5 rounded-lg bg-navy-900 text-white shadow-sm transition";
         btnMonthly.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy-900 transition";
         if (titleEl) titleEl.textContent = "Tren Harian Aktivitas Satwa — Bulan Berjalan";
-        if (subEl) subEl.textContent = "Pemantauan populasi (ekor) dan frekuensi kejadian per hari pada bulan berjalan";
+        if (subEl) subEl.textContent = "Pemantauan populasi (ekor) dan Wildlife Hazard Report per hari pada bulan berjalan";
       } else {
         btnMonthly.className = "px-3 py-1.5 rounded-lg bg-navy-900 text-white shadow-sm transition";
         btnDaily.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy-900 transition";
         if (titleEl) titleEl.textContent = "Tren Bulanan Aktivitas Satwa — 1 Tahun Berjalan";
-        if (subEl) subEl.textContent = "Rekapitulasi populasi (ekor) dan frekuensi kejadian per bulan sepanjang tahun";
+        if (subEl) subEl.textContent = "Rekapitulasi populasi (ekor) dan Wildlife Hazard Report per bulan sepanjang tahun";
       }
       renderTrendChart();
     }
@@ -3433,7 +3662,7 @@
               pointRadius: 3
             },
             {
-              label: "Frekuensi Kejadian",
+              label: "Wildlife Hazard Report",
               data: freqSeries,
               borderColor: "#e11d48",
               backgroundColor: "rgba(225, 29, 72, 0.1)",
@@ -3592,7 +3821,7 @@
             return `
               <td class="border border-slate-200 p-2 font-bold ${bg}">
                 <div>${code}</div>
-                <div class="text-[10px] opacity-90">${count > 0 ? `${count} kejadian` : "-"}</div>
+                <div class="text-[10px] opacity-90">${count > 0 ? `${count} Wildlife Hazard Report` : "-"}</div>
               </td>`;
           }).join("")}
         </tr>
@@ -3790,7 +4019,7 @@
             <div>
               <div class="flex justify-between font-semibold text-slate-700 mb-1">
                 <span>${escapeHtml(sh.label)}</span>
-                <span>${matching.length} kejadian • <strong>${pop} ekor (${pct}%)</strong></span>
+                <span>${matching.length} Wildlife Hazard Report • <strong>${pop} ekor (${pct}%)</strong></span>
               </div>
               <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
                 <div class="h-full ${sh.color} rounded-full transition-all" style="width: ${pct}%"></div>
@@ -3867,7 +4096,7 @@
 
         stripEl.innerHTML = `
           <div class="flex flex-wrap gap-3 font-semibold text-slate-700">
-            <span>Jumlah Kejadian: <strong class="text-navy-900">${totalEvents}</strong></span>
+            <span>Wildlife Hazard Report: <strong class="text-navy-900">${totalEvents}</strong></span>
             <span>•</span>
             <span>Total Populasi: <strong class="text-blue-700">${totalAnimals} Ekor</strong></span>
             <span>•</span>
@@ -3978,12 +4207,15 @@
         ? list.map((ins) => {
             const pCount = (ins.plannedZones || []).length;
             const aCount = (ins.actualZones || []).length;
+            const cleanDate = normalizeSheetDateValue(ins.date) || "-";
+            const cleanStart = normalizeSheetTimeValue(ins.startTime) || "-";
+            const cleanEnd = normalizeSheetTimeValue(ins.endTime) || "-";
             return `
               <tr class="hover:bg-slate-50">
                 <td class="p-2.5 font-mono font-bold text-navy-900">${escapeHtml(ins.id)}</td>
                 <td class="p-2.5">
-                  <div class="font-bold">${escapeHtml(ins.date)}</div>
-                  <div class="text-slate-500">${escapeHtml(ins.shift)} (${escapeHtml(ins.startTime)}–${escapeHtml(ins.endTime)})</div>
+                  <div class="font-bold">${escapeHtml(cleanDate)}</div>
+                  <div class="text-slate-500">${escapeHtml(ins.shift)} (${escapeHtml(cleanStart)}–${escapeHtml(cleanEnd)})</div>
                 </td>
                 <td class="p-2.5">
                   <div class="font-semibold">${escapeHtml(ins.inspector)}</div>
@@ -4002,9 +4234,19 @@
                           class="text-blue-600 hover:underline font-bold mt-0.5">Lihat Eviden</button>
                 </td>
                 <td class="p-2.5 text-slate-600 max-w-xs">${escapeHtml(ins.notes)}</td>
+                <td class="p-2.5 text-center whitespace-nowrap">
+                  <button type="button" onclick="openEditInspectionModal('${escapeHtml(ins.id)}')"
+                          class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold mr-1">
+                    Edit
+                  </button>
+                  <button type="button" onclick="openDeleteInspectionModal('${escapeHtml(ins.id)}')"
+                          class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">
+                    Hapus
+                  </button>
+                </td>
               </tr>`;
           }).join("")
-        : `<tr><td colspan="7" class="p-5 text-center text-slate-400">Belum ada data sesi inspeksi.</td></tr>`;
+        : `<tr><td colspan="8" class="p-5 text-center text-slate-400">Belum ada data sesi inspeksi.</td></tr>`;
     }
 
     function renderSightingsTable() {
@@ -4174,7 +4416,7 @@
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500 font-semibold">Total Observasi Satwa</div>
-            <div class="text-xl font-extrabold text-blue-700 mt-0.5">${sightings.length} Kejadian (${totalAnimals} Ekor)</div>
+            <div class="text-xl font-extrabold text-blue-700 mt-0.5">${sightings.length} Wildlife Hazard Report (${totalAnimals} Ekor)</div>
           </div>
           <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <div class="text-[11px] text-slate-500 font-semibold">Penyelesaian Tiket Habitat</div>
